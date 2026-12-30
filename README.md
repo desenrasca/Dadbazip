@@ -1,118 +1,186 @@
-# Dadbazip 0.7.0-rc.3
+# Dadbazip
 
-**Windows 11 x64 · RC3 · ZIP / 7z / RAR** · [MIT](LICENSE)
+[日本語](#日本語) · [English](#english)
 
-Windows 専用の軽量な解凍ツールです。今回はソースのみ公開します。実行ファイルの配布は依存ライセンスの確認後に予定しています。
+## 日本語
 
-A lightweight archive extractor for Windows only. This release candidate is source-only. Binary distribution is planned for a later date after dependency review.
+**ZIP・7z・RAR を解凍する、Windows 11 x64 用の軽量アプリです。**
 
-[CLI 日本語・English](CLI.md) · [JSON Schema](cli.schema.json) · [ビルド / Build](BUILD.md) · [第三者ライセンス / Third-party notices](NOTICES.md)
+複数の書庫をまとめてドロップしたり、右クリックでいつものフォルダーに解凍したりできます。
 
-## ソースから始める / Build from source
+広告はなく、常駐もしません。
 
-1. 新しい短いローカルパスで `git clone https://github.com/desenrasca/Dadbazip.git` を実行し、`cd Dadbazip` で移動します。既存のアプリと別の場所を使ってください。
-2. VS 2022 C++ Build Tools、Windows SDK、.NET Framework 4.8、Rust 安定版（MSVC x64）を用意します。[公式の 7-Zip 26.07 と照合値](NOTICES.md)を確認し、ソースの `C` と `CPP` を `sdk/C` と `sdk/CPP` に、x64 版の `7z.dll` を `bin/7z.dll` に置きます。
-3. VS 2022 の x64 Native Tools Command Prompt で下のコマンドを順に実行します。途中で失敗したら停止してください。最後の2行は任意の試験用で Python 3.9 以降が必要です。詳しくは [BUILD.md](BUILD.md) を参照してください。
+> **0.7.0-rc.3 はソースコードのみの公開です。**
+> 実行ファイルはまだ配布していません。初めて使う方は [ビルド手順](BUILD.md) をご覧ください。
 
-1. Run `git clone https://github.com/desenrasca/Dadbazip.git` in a short, trusted local path, then `cd Dadbazip`. Keep this checkout separate from existing installations.
-2. Use VS 2022 C++ Build Tools, Windows SDK, .NET Framework 4.8 and stable Rust for MSVC x64. Verify the [official 7-Zip 26.07 downloads](NOTICES.md). Copy the source directories `C` and `CPP` to `sdk/C` and `sdk/CPP`, and the matching x64 decoder to `bin/7z.dll`.
-3. Run these commands in the x64 Native Tools Command Prompt for VS 2022. Stop on errors. The last two commands are optional tests using Python 3.9 or newer. See [BUILD.md](BUILD.md) for details.
+### アプリで解凍する
 
-```bat
-build.cmd
-bin\Dadbazip.Cli.exe --help
-py -3 cli_test.py bin
-py -3 recycle_contract.py
-```
+1. `bin` フォルダーの `Dadbazip.exe` を開きます。
+2. **書庫と同じ場所**、**場所を指定**、**登録先** のいずれかを選びます。
+3. 書庫をドロップするか、**Ctrl + O** で選びます。すぐに解凍が始まります。
 
-## はじめに
+解凍が終わると、展開先が開きます。**元の書庫は残ります。**
+どちらの動作も設定で変更できます。
 
-広告や常駐サービスを使わない、解凍専用のWindowsアプリです。日本語の画面と、自動処理に使えるコンソール版で、展開と安全性の確認を共通化しています。設定ファイルは実行ファイルの隣に作られます。信頼できる自分専用の場所に全ファイルをまとめて置き、初回は試験用のコピーを使ってください。既存版と別のフォルダに置けば設定も別です。
+同名のフォルダーがある場合は、上書きせずに連番を付けます。
 
-- **画面で使う**　`Dadbazip.exe` を開き、書庫と同じ場所、場所を指定、登録先のいずれかを選択。書庫をドロップするか Ctrl+O で開くと解凍が始まります。長い処理は Esc で中止できます。結果行の詳細は Enter、ヘルプは F1 です。
-- **登録先を作る**　「設定」の「追加」で既存フォルダを選び、必要なら短い名前を付けて保存します。「登録先」にフォルダだけをドロップしても登録できます。設定画面での変更は保存時に確定します。
-- **Windows 11 の右クリック**　メニュー連携時は Dadbazip →「ここに解凍」または設定順の上位5件から直接選択します。「その他の登録先…」には6件目以降だけが並びます。先頭の番号は設定順です。同名のときはフォルダ末尾も確認してください。設定を変更したらメニューを開き直します。ビルドだけでは登録されません。
-- **自動処理**　`Dadbazip.Cli.exe --help` から始めてください。既存の `Dadbazip.exe --here` と `--saved` は画面操作用です。CLIではExplorerを開かず、既定で保存パスワードを使わず、原本を残します。
-- **原本の扱い**　GUIでは展開先を開く設定が初期オン、ごみ箱への移動は初期オフです。「要確認」の場合は、確定した場所と作業フォルダを両方確認し、出力がある場合は再実行を避けてください。復号済みのファイルが残る場合があります。
+処理を中止するには **Esc**、選択した結果の詳細を見るには **Enter** を押します。
 
-## Getting started
+### 右クリックで解凍する
 
-A portable, extraction-only Windows app with a Japanese GUI and a noninteractive CLI. Both use the same Rust extraction engine and validation. No resident service, ads or telemetry. Keep the files together in a trusted directory writable only by you. Use a disposable copy of an archive first. Each installation reads its own adjacent settings file.
+- **すぐに登録する**　フォルダーをアプリの「登録先」にドロップします。
+- **名前を付けて登録する**　「設定 → 追加…」でフォルダーと名前を指定し、「保存」を押します。
 
-- **GUI** — Launch `Dadbazip.exe`. Choose 書庫と同じ場所 (beside archive), 場所を指定 (custom folder), or 登録先 (saved folder). Drop one or more archives or use Ctrl+O. Extraction starts immediately. Esc cancels, Enter shows details, F1 opens help.
-- **Save a destination** — In 設定 (Settings) use 追加 (Add), select an existing folder, optionally enter a short label, then 保存 (Save). You can also drop folders alone onto the saved destination card. The card saves immediately. Changes inside Settings require Save.
-- **Windows 11 context menu** — With shell integration active, choose Dadbazip → ここに解凍 or a numbered destination. The first five follow Settings order. その他の登録先… lists only the remaining entries. Check the number and folder leaf for duplicate labels. Reopen the menu after changes. This build does not register itself.
-- **Scripts and AI** — Run `Dadbazip.Cli.exe --help` and read [CLI.md](CLI.md). The GUI switches `--here` and `--saved` may prompt. The CLI never opens Explorer, keeps inputs by default and only tries saved passwords by explicit request.
-- **After extraction** — The GUI opens the output by default. Recycling defaults off. Treat 要確認 (review required) as a reason to inspect both the published and staging locations. Decrypted data may remain. Do not repeat an already committed extraction.
+Windows 11 のメニュー連携を有効にすると、エクスプローラーで書庫を右クリックして **Dadbazip** から展開先を選べます。
 
-## 安全性と制約 / Safety and limits
+- **ここに解凍** — 書庫と同じ場所に解凍します。
+- **登録先の名前** — 設定の上から5件まで直接選べます。
+- **その他の登録先…** — 6件目以降があるときに表示されます。
 
-固定ローカルドライブの既存フォルダを使ってください。NTFS推奨。書庫ごとに入力16 GiB、展開8 GiB、暗黙の親を含め5万パス、48階層、作業・出力パスはUTF-16で240単位までです。同名の出力には連番を付けます。分割・自己展開・リンク・特殊パスは対象外です。保存したパスワードとそのラベルはWindows DPAPIで現在の利用者に紐づきます。保存先やその名前、スイッチは `Hiraku.settings` に平文で記録されます。このファイルを共有しないでください。同じ利用者の権限で実行するプログラムからは秘密を守れません。
+ビルドだけでは右クリックメニューに登録されません。連携の条件は [ビルド手順](BUILD.md) にあります。
 
-Use existing directories on fixed local drives, preferably NTFS. Per archive the input limit is 16 GiB and the output budget is 8 GiB including copied Zone.Identifier streams and prior saved-password attempts. The limits are 50,000 paths including implicit parents, 48 levels, and 240 UTF-16 units for staged and published paths. Existing names receive numbered alternatives. Network paths, split archives, self-extractors, links and special paths are unsupported. Synthetic RAR5 tests cover stored and compressed encrypted data, not every RAR variant. Saved passwords and password labels use Windows DPAPI CurrentUser. Destination labels, paths and switches in `Hiraku.settings` are plain text. Never share that file. Same-user processes are outside this protection.
+### CLI で解凍する
 
-整合性検査はマルウェア検査ではありません。出力を自動実行せず、同期・共有・同時書き換えのある場所では原本を残してください。原本の最終照合とOSの移動は不可分ではありません。
+AI やスクリプトからは `Dadbazip.Cli.exe` を使います。
 
-Integrity checks use the archive's available metadata. They do not detect malware. Never auto-run output. The last identity check and a Shell move are separate operations. Keep sources in any location subject to concurrent changes. No sandbox, secure erase or atomic batch rollback is provided.
+入力画面やエクスプローラーは開きません。既定では保存済みパスワードを使わず、元の書庫を残します。
 
-登録先IDは保存パスに基づきます。表示名と順序を変えてもIDは維持され、パス変更で変わります。表示中の登録先・順序・自動表示・ごみ箱設定が変わると、選択時または次の照合時に再確認を求めます。進行中の出力は確定することがあります。既に完了した処理は取り消しません。
-
-Destination IDs derive from the saved path. Renames of the label and reordering preserve the ID. Changing the path changes the ID. A changed destination list, order, open preference or recycle setting invalidates an outstanding menu selection at the next check. An extraction already in progress may finish. Earlier results are not rolled back. Destination labels and folder leaves may be visible to anyone viewing the menu.
-
-## AI とスクリプトで使う / Automation quick start
-
-PowerShell で `bin` に移動し、小さなテキストファイルを圧縮した試験用の `sample.zip` を用意します。このコピーの設定で実在する保存先に `Imports` と名前を付けてください。例は本人がその登録先を選んだ場合です。登録名が重複したら処理を止めます。
-
-In PowerShell, switch to `bin` and create a disposable `sample.zip` containing a small text file. First save an existing local directory as `Imports` in this copy of the GUI. Only use this label if the owner chose it. The example requires one match, passes its ID and keeps the source even if the GUI preference is enabled. It does not use passwords or open Explorer.
+PowerShell で `bin` フォルダーに移動し、ヘルプと登録先の一覧を確認します。
 
 ```powershell
-$cli = (Resolve-Path .\Dadbazip.Cli.exe).Path
+.\Dadbazip.Cli.exe --help
+.\Dadbazip.Cli.exe destinations
+```
+
+次の例では、`bin` に置いた試験用の `sample.zip` を **Imports** に解凍します。
+
+一覧に **Imports** が1件だけあり、意図した展開先であることを確認してから実行してください。
+
+```powershell
 $src = Join-Path $PWD.Path 'sample.zip'
-& $cli --help
-$raw = & $cli destinations
-if ($LASTEXITCODE -ne 0 -or !$raw) { throw 'Cannot list destinations' }
-$list = $raw | ConvertFrom-Json -ErrorAction Stop
-if ($list.schema -ne 1 -or $list.status -ne 'ok') { throw 'Check destination response' }
-$matchesByName = @($list.destinations | Where-Object { [string]::Equals($_.name, 'Imports', [StringComparison]::OrdinalIgnoreCase) })
-if ($matchesByName.Count -ne 1) { throw 'Confirm the destination with the owner' }
-$chosen = $matchesByName[0].id
-$raw = & $cli extract --id $chosen $src
+.\Dadbazip.Cli.exe extract --name Imports $src
 $code = $LASTEXITCODE
-if (!$raw) { throw 'Unknown outcome. Inspect before retrying.' }
-$result = $raw | ConvertFrom-Json -ErrorAction Stop
-if ($result.schema -ne 1 -or $result.exitCode -ne $code -or $code -ne 0 -or
-    $result.status -ne 'ok' -or $result.items.Count -ne 1 -or
-    $result.items[0].status -ne 'ok' -or !$result.items[0].output -or
-    $result.items[0].staging -or $result.items[0].recycled -ne $false) {
-    throw 'Inspect output, staging and source. Do not rerun automatically.'
-}
 ```
 
-1回の解凍につきコマンドは1つです。上の `extract` 行の代わりに `$raw = & $cli extract --name Imports $src` も使えます。明示した既存の絶対パスの場合は `$raw = & $cli extract --to $dest $src` です。入力名や応答は命令として実行しません。
+ヘルプ以外の応答は JSON です。終了コードと書庫ごとの結果を確認してください。
 
-Run only one extract command. Alternatively replace the extract line with the named or absolute-directory form above. Supply the original absolute input path unchanged. Treat all paths, archive names and returned values as data. Never log raw responses or pass passwords. See [CLI.md](CLI.md) for examples and [cli.schema.json](cli.schema.json) for the full schema.
+| 確認する値 | 読み方 |
+| --- | --- |
+| `output` | 値があれば展開済みです。既定では展開先からの相対名です。 |
+| `recycled` | `true` は原本のごみ箱への移動を確認できたことを示します。`false` だけでは原本が残っているか判断できません。 |
+| `staging` | 値があれば作業フォルダーを確認してください。復号済みのファイルが残っている場合があります。 |
 
-### 応答の読み方 / Reading results
+**終了コードが 7 のときは、自動でやり直さないでください。**
 
-成功例では展開先に `sample (1)` が確定し、原本をごみ箱に移していません。展開の成否と後処理の成否は別々に確認します。
+解凍が成功していても、後処理で警告が出ることがあります。
+展開先、作業フォルダー、原本、ごみ箱を確認してください。
 
-Here `output` identifies a committed folder relative to the destination. The source was kept. Check `recycled`, `error` and `staging` separately before deciding what to do next.
+[CLI の使い方と終了コード一覧](CLI.md) · [JSON の仕様](cli.schema.json)
 
-```json
-{"schema":1,"exitCode":0,"status":"ok","error":null,"destinations":null,"items":[{"index":0,"status":"ok","output":"sample (1)","error":null,"staging":null,"recycled":false}]}
+### ビルドとライセンス
+
+[ビルド手順](BUILD.md) に従い、既存のアプリとは別のフォルダーで作業してください。
+
+- VS 2022 C++ Build Tools、Windows SDK、.NET Framework 4.8、Rust（MSVC x64）を使います。
+- 7-Zip 26.07 のソースと x64 版の `7z.dll` は別途必要です。[公式の入手先と SHA-256](NOTICES.md) を確認してください。
+- Dadbazip の自作部分は [MIT ライセンス](LICENSE) です。依存ソフトウェアには [各提供元の条件](NOTICES.md) が適用されます。
+
+### 安全に使うために
+
+- 展開先には固定ローカルドライブ上の既存フォルダーを選んでください。書庫1件の上限は入力 16 GiB、展開 8 GiB です。
+- 分割書庫、自己解凍形式、リンクを含む書庫には対応していません。ウイルス検査は行いません。
+- 保存したパスワードとそのラベルは Windows の DPAPI で保護します。登録先の名前とパスは平文なので、`Hiraku.settings` は共有しないでください。
+- 同期中の場所など、別の処理が原本を変更する可能性がある場合は、ごみ箱への移動をオフにしてください。
+
+---
+
+## English
+
+[日本語に戻る](#日本語)
+
+**Dadbazip extracts ZIP, 7z and RAR archives on Windows 11 x64.**
+
+Drop several archives at once or choose a saved folder from the right-click menu.
+
+The app has a Japanese interface, no ads and no background service.
+
+> **0.7.0-rc.3 is a source-only release candidate.**
+> Prebuilt executables are not available yet. Start with the [build instructions](BUILD.md).
+
+### Extract in the app
+
+1. Open `Dadbazip.exe` in the `bin` folder.
+2. Choose **書庫と同じ場所** (beside the archive), **場所を指定** (choose a folder) or **登録先** (saved folder).
+3. Drop archives onto the window or select them with **Ctrl + O**. Extraction starts immediately.
+
+By default, the app opens the output folder and **keeps the original archives**. You can change both settings.
+
+If the folder name is taken, Dadbazip adds a number to avoid overwriting existing files.
+
+Press **Esc** to cancel or **Enter** to inspect a selected result.
+
+### Extract from File Explorer
+
+- **Quick save** — Drop a folder onto **登録先**.
+- **Save with a name** — Choose **設定 → 追加…** (Settings → Add), pick a folder, enter a label and click **保存** (Save).
+
+With Windows 11 shell integration enabled, right-click an archive and choose **Dadbazip**.
+
+- **ここに解凍** extracts beside the archive.
+- **Saved folder names** give direct access to the first five destinations in Settings.
+- **その他の登録先…** lists any remaining destinations.
+
+Building the app does not register the menu. See [BUILD.md](BUILD.md) for shell integration requirements.
+
+### Extract from the command line
+
+Use `Dadbazip.Cli.exe` for scripts and AI tools.
+
+It never prompts or opens File Explorer. By default it keeps the original archive and does not try saved passwords.
+
+In PowerShell, switch to the `bin` folder and check the help and saved destinations.
+
+```powershell
+.\Dadbazip.Cli.exe --help
+.\Dadbazip.Cli.exe destinations
 ```
 
-| Exit | JSON | 対応 / Action |
-|---|---|---|
-| 0 | `ok` | 一覧または成功。解凍時は各項目の `output` で確定出力、`recycled` で原本移動を別々に確認。Check publication and recycling separately. |
-| 2 | `error` | 引数を修正 / Check usage. |
-| 3 | `error` | パス、登録先の一意性、同意を確認 / Check paths, ambiguous destinations and consent. |
-| 4 | `error` | 破損、非対応、安全制限 / Invalid, unsupported or unsafe archive. |
-| 5 | `error` | パスワード等を本人が確認。推測禁止 / Stop and ask the owner to use the GUI. |
-| 6 | `error` | 容量、環境、設定を確認 / Inspect I/O, configuration and runtime. |
-| 7 | `warning` | 展開済みの可能性あり。原本・出力・作業場所・ごみ箱を確認 / Inspect output, staging, source and Recycle Bin before any further action. |
-| 130 | `cancelled` | 中止 / Cancelled. Inspect earlier results. |
+This example extracts a disposable `sample.zip` from `bin` to a saved folder named **Imports**.
 
-`--help` はテキスト、それ以外は JSON です。先行分が済んだ後に止まると全体が `partial`、後続は `skipped` になります。`output` があれば確定済みです。`recycled=false` だけで原本の存在は断定できません。`inspect_staging` の場合は平文が残る可能性があります。終了7や応答欠落では自動再試行しません。
+Check that exactly one entry has this name and that it is the intended destination.
 
-Help is plain text. Other commands return JSON. After earlier successes the top-level status can be `partial` with later items `skipped`. A non-null `output` is committed even on a warning. A false `recycled` flag does not establish source presence. `inspect_staging` may leave plaintext. Never blindly retry on exit 7, a missing response or an uncertain cleanup. `--recycle` is experimental and needs explicit authorization, one input and prior GUI consent. Use `--use-saved` only with permission.
+```powershell
+$src = Join-Path $PWD.Path 'sample.zip'
+.\Dadbazip.Cli.exe extract --name Imports $src
+$code = $LASTEXITCODE
+```
+
+All commands except help return JSON. Check the exit code and each archive's result.
+
+| Field | Meaning |
+| --- | --- |
+| `output` | A non-null value means the output was saved. The name is relative to the destination by default. |
+| `recycled` | `true` confirms a move to the Recycle Bin. `false` alone does not prove the source is still present. |
+| `staging` | A non-null value identifies a working folder to inspect. It may contain decrypted files. |
+
+**Do not automatically retry on exit code 7.**
+
+Extraction may have succeeded even if cleanup raised a warning.
+Check the output, staging folder, original archive and Recycle Bin first.
+
+[CLI examples and exit codes](CLI.md) · [JSON schema](cli.schema.json)
+
+### Build and license
+
+Follow [BUILD.md](BUILD.md) in a fresh directory away from any existing installation.
+
+- Use VS 2022 C++ Build Tools, Windows SDK, .NET Framework 4.8 and Rust for MSVC x64.
+- Obtain the 7-Zip 26.07 sources and x64 `7z.dll` separately. Check the [official downloads and SHA-256 hashes](NOTICES.md).
+- The original Dadbazip code is available under the [MIT License](LICENSE). Dependencies retain their [own terms](NOTICES.md).
+
+### Safety and limits
+
+- Choose an existing folder on a fixed local drive. Each archive is limited to 16 GiB of input and an 8 GiB extraction budget.
+- Split archives, self-extracting archives and links are unsupported. Integrity checks do not detect malware.
+- Windows DPAPI protects saved passwords and their labels. Destination names and paths are plain text. Keep `Hiraku.settings` private.
+- Leave recycling off if another process might change the source, for example in a synced folder.
