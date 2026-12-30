@@ -8,6 +8,8 @@
 
 広告はなく、常駐もしません。
 
+[60秒の紹介動画をダウンロード](https://github.com/desenrasca/Dadbazip/releases/download/tutorial-0.7.0-rc.3/Dadbazip-0.7.0-rc.3-JA.mp4) · MP4 · 1080p · 日本語字幕
+
 > **0.7.0-rc.3 はソースコードのみの公開です。**
 > 実行ファイルはまだ配布していません。初めて使う方は [ビルド手順](BUILD.md) をご覧ください。
 

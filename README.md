@@ -8,6 +8,8 @@ Drop several archives at once or choose a saved folder from the right-click menu
 
 There are no ads or background services.
 
+[Download the 60-second tour](https://github.com/desenrasca/Dadbazip/releases/download/tutorial-0.7.0-rc.3/Dadbazip-0.7.0-rc.3-EN.mp4) · MP4 · 1080p · Japanese interface with English captions
+
 > **0.7.0-rc.3 is a source-only release candidate.**
 > Prebuilt executables are not available yet. Start with the [build instructions](BUILD.md).
 
