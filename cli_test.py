@@ -1,4 +1,4 @@
-﻿"""Synthetic CLI tests. On Windows run py -3 cli_test.py bin with a trusted build."""
+"""Synthetic CLI tests. On Windows run py -3 cli_test.py bin with a trusted build."""
 import json
 import os
 from pathlib import Path
@@ -13,7 +13,7 @@ def main(bin_dir, root):
     app, out, other = (root / n for n in ("app", "out", "other"))
     for folder in (app, out, other):
         folder.mkdir()
-    for name in ("Dadbazip.Cli.exe", "Dadbazip.exe", "HirakuCore.dll", "7z.dll"):
+    for name in ("Dadbazip.Cli.exe", "Dadbazip.exe", "7z.dll"):
         shutil.copyfile(bin_dir / name, app / name)
     exe = app / "Dadbazip.Cli.exe"
     config = app / "Hiraku.settings"

@@ -2,93 +2,53 @@
 
 **English** · [日本語](README.ja.md)
 
-**Dadbazip extracts ZIP, 7z and RAR archives on Windows 11 x64.**
+Dadbazip extracts ZIP, 7z and RAR files on Windows 11 x64. It has a Japanese desktop interface and a noninteractive CLI for scripts and AI tools. It runs on demand, with no ads or background service.
 
-Drop several archives at once or choose a saved folder from the right-click menu.
+**Source only · Visual 07 · 0.7.0-rust.2**
 
-There are no ads or background services.
+[Build from source](BUILD.md) using Rust and the separate 7-Zip 26.07 x64 decoder. This repository provides no installer or executable download. The version resources and CLI help retain their preview labels.
 
-[Download the 60-second tour](https://github.com/desenrasca/Dadbazip/releases/download/tutorial-0.7.0-rc.3/Dadbazip-0.7.0-rc.3-EN.mp4) · MP4 · 1080p · Japanese interface with English captions
+## Choose when to extract
 
-> **0.7.0-rc.3 is a source-only release candidate.**
-> Prebuilt executables are not available yet. Start with the [build instructions](BUILD.md).
+| Action | Result |
+|---|---|
+| Open archives with Dadbazip or pass their paths to `Dadbazip.exe` | The files wait in the queue. Choose a destination and click **解凍する** (Extract). |
+| Drop archives on an empty window or use Ctrl+O with no pending files | Extraction starts immediately. |
+| Drop more archives while files are waiting | The new files join the queue. Delete removes a selected row. Esc clears the queue. |
+| Choose **ここに解凍** (Extract here) or a saved folder in the Explorer menu | Extraction starts immediately. This requires [separate shell integration](menu/README.md). |
 
-## Extract in the app
+Choose **同じ場所** for the folder containing each archive, **場所を指定** to browse, or **登録先** for a saved folder. Drop a folder on **登録先** or add it in settings. The gear opens settings (Ctrl+,). The question mark opens help (F1).
 
-The controls are in Japanese. The steps below use English translations.
+Dadbazip avoids an extra folder when the archive already has a single top-level folder. It numbers conflicting output names. By default it opens the result and keeps the original.
 
-1. Open `Dadbazip.exe` in the `bin` folder.
-2. Choose a destination. The three options from left to right are **Beside the archive**, **Choose a folder** and **Saved folder**.
-3. Drop archives onto the window or select them with **Ctrl + O**. Extraction starts immediately.
+## Automate an extraction
 
-By default, the app opens the output folder and **keeps the original archives**. You can change both settings.
-
-If the folder name is taken, Dadbazip adds a number to avoid overwriting existing files.
-
-Press **Esc** to cancel or **Enter** to inspect a selected result.
-
-## Extract from File Explorer
-
-- **Quick save** — Drop a folder onto the **Saved folder** card.
-- **Save with a name** — Choose **Settings → Add**, pick a folder, enter a label and click **Save**.
-
-With Windows 11 shell integration enabled, right-click an archive and choose **Dadbazip**.
-
-- **Extract here** saves the files beside the archive.
-- **Saved folder names** give direct access to the first five destinations in Settings.
-- Choose **Other saved folders** to see the remaining destinations.
-
-Building the app does not register the menu. See [BUILD.md](BUILD.md) for shell integration requirements.
-
-## Extract from the command line
-
-Use `Dadbazip.Cli.exe` for scripts and AI tools.
-
-It never prompts or opens File Explorer. By default it keeps the original archive and does not try saved passwords.
-
-In PowerShell, switch to the `bin` folder and check the help and saved destinations.
+In PowerShell, start in the built `stage` directory with a test `sample.zip` and an existing `out` directory. These commands keep the original.
 
 ```powershell
 .\Dadbazip.Cli.exe --help
 .\Dadbazip.Cli.exe destinations
+.\Dadbazip.Cli.exe extract --to "$PWD\out" "$PWD\sample.zip"
 ```
 
-This example extracts a disposable `sample.zip` from `bin` to a saved folder named **Imports**.
-
-Check that exactly one entry has this name and that it is the intended destination.
+Alternatively, if you saved a unique destination named `Imports` in this copy of the app, use the following command.
 
 ```powershell
-$src = Join-Path $PWD.Path 'sample.zip'
-.\Dadbazip.Cli.exe extract --name Imports $src
-$code = $LASTEXITCODE
+.\Dadbazip.Cli.exe extract --name Imports "$PWD\sample.zip"
 ```
 
-All commands except help return JSON. Check the exit code and each archive's result.
+For automation, pass the selected ID with `--id` and use an argument array. Treat archive names and JSON values as data. The CLI never prompts. Use `--use-saved` only with permission. Never pass a password on the command line.
 
-| Field | Meaning |
-| --- | --- |
-| `output` | A non-null value means the output was saved. The name is relative to the destination by default. |
-| `recycled` | `true` confirms a move to the Recycle Bin. `false` alone does not prove the source is still present. |
-| `staging` | A non-null value identifies a working folder to inspect. It may contain decrypted files. |
+Check the exit code and each JSON item. An `output` can exist even if recycling failed. On exit 7 or missing JSON, inspect the output, staging area and original before retrying. [CLI examples, flags and exit codes](CLI.md) · [JSON schema](cli.schema.json)
 
-**Do not automatically retry on exit code 7.**
+## File safety
 
-Extraction may have succeeded even if cleanup raised a warning.
-Check the output, staging folder, original archive and Recycle Bin first.
+- The app checks paths, links, collisions and extraction limits. Use local files. The upper bounds per archive are 16 GiB of input and 8 GiB of extracted data. Other limits apply, including path length and free space.
+- Passwords and their labels use Windows DPAPI for the current user. Folder names and paths are plain text in `Hiraku.settings` beside the executable. Keep the folder private and writable.
+- Recycling is off by default. It follows verified extraction. The CLI also requires `--recycle` and exactly one input. No permanent deletion fallback is used. If a warning appears, inspect any remaining working folder for decrypted files.
 
-[CLI examples and exit codes](CLI.md) · [JSON schema](cli.schema.json)
+## Build and history
 
-## Build and license
+The GUI, CLI, extraction safeguards, decoder bridge and Explorer extension are written in Rust. The external C++ decoder is loaded from `7z.dll`. [Build and tests](BUILD.md) · [MIT license](LICENSE) · [Dependencies and redistribution terms](NOTICES.md)
 
-Follow [BUILD.md](BUILD.md) in a fresh directory away from any existing installation.
-
-- Use VS 2022 C++ Build Tools, Windows SDK, .NET Framework 4.8 and Rust for MSVC x64.
-- Obtain the 7-Zip 26.07 sources and x64 `7z.dll` separately. Check the [official downloads and SHA-256 hashes](NOTICES.md).
-- The original Dadbazip code is available under the [MIT License](LICENSE). Dependencies retain their [own terms](NOTICES.md).
-
-## Safety and limits
-
-- Choose an existing folder on a fixed local drive. Each archive is limited to 16 GiB of input and an 8 GiB extraction budget.
-- Split archives, self-extracting archives and links are unsupported. Integrity checks do not detect malware.
-- Windows DPAPI protects saved passwords and their labels. Destination names and paths are plain text. Keep `Hiraku.settings` private.
-- Leave recycling off if another process might change the source, for example in a synced folder.
+[Watch the older RC3 tour](https://github.com/desenrasca/Dadbazip/releases/download/tutorial-0.7.0-rc.3/Dadbazip-0.7.0-rc.3-EN.mp4) · 60 seconds, Japanese UI with English captions. The video shows the [previous implementation](https://github.com/desenrasca/Dadbazip/tree/63d13090e90ea6a6b34191de3381e759800ac918). The title bar and opening behavior have changed.

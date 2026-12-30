@@ -1,0 +1,11 @@
+[workspace]
+resolver="2"
+members=["app","gui","bridge","engine"]
+exclude=["mock","appqa","guiqa","menu","rebuild","audit"]
+
+[profile.release]
+opt-level="s"
+panic="abort"
+strip="symbols"
+codegen-units=1
+

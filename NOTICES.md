@@ -1,54 +1,43 @@
-# ライセンスと依存関係 / License and dependencies
+# Dadbazip · Visual 07
 
-Copyright (c) 2026 desenrasca
+Copyright (c) 2026 desenrasca. The [MIT license](LICENSE) covers the original code, documentation and geometric artwork. Third-party notices and software retain their own terms.
 
-Dadbazip の自作コードと文書には [MIT ライセンス](LICENSE) が適用されます。依存ソフトウェアとその著作権表示・ライセンス文書には各提供元の条件が適用されます。
+## Rust dependencies
 
-The original Dadbazip code and documentation are available under the [MIT License](LICENSE). Third-party software and its notices retain their respective terms.
+| Cargo package | Locked version | Upstream license expression |
+|---|---|---|
+| [base64](https://crates.io/crates/base64/0.22.1) | 0.22.1 | MIT OR Apache-2.0 |
+| [proc-macro2](https://crates.io/crates/proc-macro2/1.0.107) | 1.0.107 | MIT OR Apache-2.0 |
+| [quote](https://crates.io/crates/quote/1.0.47) | 1.0.47 | MIT OR Apache-2.0 |
+| [syn](https://crates.io/crates/syn/2.0.119) | 2.0.119 | MIT OR Apache-2.0 |
+| [unicode-ident](https://crates.io/crates/unicode-ident/1.0.26) | 1.0.26 | (MIT OR Apache-2.0) AND Unicode-3.0 |
+| [windows](https://crates.io/crates/windows/0.62.2) | 0.62.2 | MIT OR Apache-2.0 |
+| [windows-collections](https://crates.io/crates/windows-collections/0.3.2) | 0.3.2 | MIT OR Apache-2.0 |
+| [windows-core](https://crates.io/crates/windows-core/0.62.2) | 0.62.2 | MIT OR Apache-2.0 |
+| [windows-future](https://crates.io/crates/windows-future/0.3.2) | 0.3.2 | MIT OR Apache-2.0 |
+| [windows-implement](https://crates.io/crates/windows-implement/0.60.2) | 0.60.2 | MIT OR Apache-2.0 |
+| [windows-interface](https://crates.io/crates/windows-interface/0.59.3) | 0.59.3 | MIT OR Apache-2.0 |
+| [windows-link](https://crates.io/crates/windows-link/0.2.1) | 0.2.1 | MIT OR Apache-2.0 |
+| [windows-numerics](https://crates.io/crates/windows-numerics/0.3.1) | 0.3.1 | MIT OR Apache-2.0 |
+| [windows-result](https://crates.io/crates/windows-result/0.4.1) | 0.4.1 | MIT OR Apache-2.0 |
+| [windows-strings](https://crates.io/crates/windows-strings/0.5.1) | 0.5.1 | MIT OR Apache-2.0 |
+| [windows-sys](https://crates.io/crates/windows-sys/0.61.2) | 0.61.2 | MIT OR Apache-2.0 |
+| [windows-threading](https://crates.io/crates/windows-threading/0.2.1) | 0.2.1 | MIT OR Apache-2.0 |
+| [zeroize](https://crates.io/crates/zeroize/1.9.0) | 1.9.0 | Apache-2.0 OR MIT |
 
-## 7-Zip 26.07
+The lockfiles record SHA-256 checksums for all registry packages. Their license texts are in notices. Where available, use the MIT option, together with the Unicode license for unicode-ident. Check the applicable upstream terms before distribution.
 
-Dadbazip loads 7z.dll dynamically through a C++ bridge. Copyright © 1999–2026 Igor Pavlov and other contributors. Obtain the decoder and headers separately. This repository does not contain 7-Zip binaries or its SDK. Preserve the full [license and BSD notices](notices/License.txt) and [LGPL text](notices/LGPL-2.1.txt). The terms include LGPL 2.1 or later, BSD 2- and 3-clause conditions and the unRAR restriction. Do not use restricted code to develop a RAR-compatible archiver.
+## External decoder
 
-7z.dll は動的に読み込みます。LGPL、BSD、unRARの使用制限を確認してください。バイナリ配布前には対応する正確なソース一式の提供、表示、改変版への差し替え・再リンク手順、改変やデバッグの権利を確認してください。リンクだけで十分とは判断していません。
+7-Zip 26.07 x64 © 1999–2026 Igor Pavlov and contributors. The Rust bridge dynamically loads the external C++ library 7z.dll. Preserve the [upstream license and BSD notices](notices/7-Zip-LICENSE.txt) and [LGPL 2.1](notices/LGPL-2.1.txt). The main license is LGPL 2.1 or later. Some parts also have the unRAR restriction or BSD 2- or 3-clause terms. Do not use restricted code to develop a RAR-compatible archiver. This repository contains no 7-Zip binary or SDK.
 
-Before distributing binaries, provide exact corresponding sources and required build materials, confirm modification, relinking and debugging rights and verify replacement with a compatible modified library. See [BUILD.md](BUILD.md), [upstream](https://www.7-zip.org/), [versioned source](https://github.com/ip7z/7zip/releases/tag/26.07) and [LGPL 2.1 sections 4–6](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html). Links alone are not a distribution compliance plan.
+- [Upstream](https://www.7-zip.org/) · [Release 26.07](https://github.com/ip7z/7zip/releases/tag/26.07)
+- [Official x64 archive](https://github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.exe) · [corresponding sources](https://github.com/ip7z/7zip/releases/download/26.07/7z2607-src.tar.xz)
+- Official 7z2607-x64.exe SHA-256 8E060D5A418D7F546BFE731676C8ECCF7955F529F17B15A33BF4059200C37E49
+- Expected 7z.dll SHA-256 AA5C209FE2EB088DC13532FA81B0C8E5D3837343A67688C9E5FF00B640E130D2
+- Reviewed 7z2607-src.tar.xz SHA-256 F1ED25ECC098873AFA6DE38EBC19C796920F43B28521CD93019A4141DA9BEBE7
+- Rust 1.97.1 x86_64-pc-windows-msvc, [standard library and compiler notices](https://doc.rust-lang.org/copyright.html), [MSVC and Windows SDK terms](https://visualstudio.microsoft.com/license-terms/). This build links the MSVC runtime statically. The icon is the original project's geometric asset. No external fonts are shipped.
 
-## その他 / Other components
+Before any external binary release, review the toolchain notices, exact corresponding sources, build materials, redistribution rights, and replacement/relink/debug permissions. To test a compatible modified decoder privately, review and update the size and SHA-256 checks in app/src/lib.rs and rebuild in a new tree. Download links alone are not a compliance plan.
 
-- Check the exact Rust compiler's [copyright and third-party notices](https://doc.rust-lang.org/copyright.html) and include all applicable notices before binary distribution. The project uses the standard library and no third-party crates.
-- Review redistribution terms for the statically linked MSVC runtime and Windows SDK. The app uses installed Windows APIs, system fonts and .NET Framework. No font files, framework installer or compiler are included.
-- `IconMaker.cs` draws the icon with geometric primitives. The CLI smoke test generates synthetic content. No screenshots, real archives, stored settings, credentials or development history are in this repository.
-- Rust標準ライブラリと同梱部分の表示、静的リンクしたMSVCランタイム、Windows SDKの条件を別途確認します。アイコンは同梱の生成コードで描画します。フォント、外部画像、スクリーンショット、試験書庫は含めません。
-
-## メニュー / Windows 11 menu
-
-メニュー拡張も同じ開発元のソースから構築します。Windows SDKのWRLヘッダーと静的MSVCランタイムの適用条件を確認してください。Logo.png は IconMaker.cs が描画したアイコンから取り出します。
-
-Menu.cpp uses the Windows SDK and WRL, the statically linked MSVC runtime and Windows system libraries including BCrypt. No additional package or icon set is bundled. Logo.png comes from the generated icon. Check [Visual Studio redistribution terms](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution) for the exact toolchain and license used.
-
-## 依存関係と対応ソース / Dependency and source inventory
-
-These versions were used to build and test RC3. No third-party binaries, development kits or Rust crates are bundled in the source snapshot.
-
-| Component / 構成 | Version used / 版 | Origin and source / 入手先 | Notices and scope / 条件 |
-|---|---|---|---|
-| 7-Zip decoder, C/CPP headers | 26.07 x64 | [Release](https://github.com/ip7z/7zip/releases/tag/26.07) · [source](https://github.com/ip7z/7zip/releases/download/26.07/7z2607-src.tar.xz) · [x64](https://github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.exe) | 7z.dll is loaded dynamically and supplied separately. LGPL 2.1+, BSD 2/3 clauses, unRAR restriction. Keep the two notices under notices/ plus the source archive's DOC/License.txt when distributing the corresponding source. |
-| Rust standard library and compiler-builtins | rustc 1.97.1, x86_64-pc-windows-msvc, LLVM 22.1.6 | [Rust sources at build revision](https://github.com/rust-lang/rust/tree/8bab26f4f68e0e26f0bb7960be334d5b520ea452) · [distributions](https://forge.rust-lang.org/infra/other-installation-methods.html) | Standard library linked into HirakuCore.dll. MIT or Apache-2.0 plus applicable third-party terms. Review the matching toolchain's share/doc/rust/COPYRIGHT-library.html and licenses. No Cargo dependencies. |
-| Visual Studio 2022 Build Tools, C++ runtime | 17.14.37111.16, VC tools 14.44.35207, cl 19.44.35225 x64 | [Build Tools](https://visualstudio.microsoft.com/downloads/) · [terms](https://visualstudio.microsoft.com/license-terms/) · [redistribution list](https://aka.ms/vs/17/redist.txt) | Proprietary. Verify eligibility for linked /MT runtime code in both native DLLs. Toolchain and headers excluded. |
-| Windows SDK including WRL | 10.0.22621.0 | [SDK archive](https://developer.microsoft.com/en-us/windows/downloads/sdk-archive/) · [redistribution](https://go.microsoft.com/fwlink/?LinkId=524842) | Check sdk_license.rtf and sdk_third_party_notices.rtf in the matching kit. Uses installed Windows COM, Shell, BCrypt, DPAPI and system fonts. No SDK files, system libraries or fonts redistributed. |
-| .NET Framework, WinForms, C# | CLR file 4.8.10011.0, csc 14.8.10001.0 | [Framework downloads](https://dotnet.microsoft.com/download/dotnet-framework) · [reference source](https://referencesource.microsoft.com/) | Windows components under Microsoft terms. System installed. No framework or compiler distribution. |
-| Windows PowerShell | 5.1.26100.10248 | [Windows PowerShell](https://learn.microsoft.com/powershell/scripting/windows-powershell/overview) | System tool used only to extract the generated logo during build. |
-| Python (tests only) | CPython 3.11.4 | [Sources and release](https://www.python.org/downloads/release/python-3114/) · [license](https://docs.python.org/3.11/license.html) | PSF license and included notices. Public tests use the standard library only. No interpreter or modules distributed. |
-
-### 照合と再ビルド / Verification and rebuild
-
-1. 上記リリースから公式ソースと x64 版を個別に取得し、公式配布一覧と SHA-256 を照合します。ダウンロードやインストールは自動実行しません。Verify the assets independently against the release listing. A checksum does not provide an Authenticode signature.
-2. ソース全体と法定表示を保存します。ビルドには C/CPP を取り出し、対応する x64 版の 7z.dll だけを使います。Follow [BUILD.md](BUILD.md). Preserve the complete exact archive for corresponding-source provision. The headers alone are insufficient.
-3. Rust は上記リビジョンと同版のツールチェーンで標準ライブラリとリンク済み構成を確認します。Keep applicable upstream copyright and license notices. Verify Microsoft license terms for the specific installation and linked code separately. Only distribute material you have permission to distribute.
-
-| Artifact | SHA-256 |
-|---|---|
-| 7z2607-src.tar.xz | F1ED25ECC098873AFA6DE38EBC19C796920F43B28521CD93019A4141DA9BEBE7 |
-| 7z2607-x64.exe | 8E060D5A418D7F546BFE731676C8ECCF7955F529F17B15A33BF4059200C37E49 |
-| 7z.dll | AA5C209FE2EB088DC13532FA81B0C8E5D3837343A67688C9E5FF00B640E130D2 |
+7-ZipのDLLを含む配布には、該当する著作権・ライセンス表示、正確な対応ソースの提供、改変版への差し替えやデバッグの権利などの確認が必要です。unRARの使用制限にも従ってください。ここで公開するのはDadbazipのソースのみです。
