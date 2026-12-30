@@ -1,0 +1,27 @@
+# Source allowlist
+*
+!/.gitignore
+!/notices/
+!/BUILD.md
+!/CLI.md
+!/Cli.cs
+!/Design.cs
+!/IconMaker.cs
+!/Meter.cs
+!/NOTICES.md
+!/Preferences.cs
+!/README.md
+!/Shell.cs
+!/Ui.cs
+!/bridge.cpp
+!/build.cmd
+!/cli.schema.json
+!/cli_test.py
+!/core.rs
+!/guard.rs
+!/notices/LGPL-2.1.txt
+!/notices/License.txt
+!/Menu.cpp
+!/AppxManifest.xml
+!/recycle_contract.py
+!/LICENSE

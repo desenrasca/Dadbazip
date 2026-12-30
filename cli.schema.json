@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dadbazip CLI response v1",
+  "$defs": {
+    "error": {
+      "enum": [
+        null,
+        "usage",
+        "runtime_or_config",
+        "engine_error",
+        "invalid_source",
+        "duplicate_source",
+        "invalid_target",
+        "ambiguous_target",
+        "target_not_found",
+        "recycle_disabled",
+        "invalid_or_unsupported",
+        "password_required_or_invalid",
+        "unsafe_or_limit",
+        "io_or_collision",
+        "operation_failed",
+        "cancelled",
+        "verification_failed",
+        "recycle_failed_retained",
+        "recycle_unconfirmed",
+        "recycle_skipped",
+        "inspect_staging"
+      ]
+    }
+  },
+  "type": "object",
+  "required": [
+    "schema",
+    "exitCode",
+    "status",
+    "error",
+    "destinations",
+    "items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "exitCode": {
+      "enum": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        130
+      ]
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "error",
+        "partial",
+        "cancelled",
+        "warning"
+      ]
+    },
+    "error": {
+      "$ref": "#/$defs/error"
+    },
+    "destinations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "items": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "status",
+          "output",
+          "error",
+          "staging",
+          "recycled"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 127
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "error",
+              "warning",
+              "cancelled",
+              "skipped"
+            ]
+          },
+          "output": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "$ref": "#/$defs/error"
+          },
+          "staging": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recycled": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
