@@ -26,7 +26,7 @@ dependencies = [
 
 [[package]]
 name = "dadbazip"
-version = "0.7.0-rust.2"
+version = "0.7.0-rust.3"
 dependencies = [
  "base64",
  "dadba_gui",
@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "hiraku_core"
-version = "0.7.0-rust.2"
+version = "0.7.0-rust.3"
 dependencies = [
  "dadba_bridge",
 ]

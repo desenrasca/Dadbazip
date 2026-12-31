@@ -2,11 +2,19 @@
 
 [English](README.md) · **日本語**
 
-Windows 11 x64でZIP・7z・RARを解凍するアプリです。日本語の画面で操作でき、スクリプトやAIから使えるCLIもあります。広告はなく、常駐しません。
+Windows 11 x64でZIP・7z・RARを解凍できる無料アプリです。広告はなく、常駐しません。日本語・英語の画面と、スクリプトやAIから使えるCLIを備えています。
 
-**ソースコードのみ公開中です。**
+**[Windows版をダウンロード](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-windows-x64.zip)** · [紹介動画（日本語・60秒）](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-JA.mp4) · [リリースとSHA-256](https://github.com/desenrasca/Dadbazip/releases/tag/v0.7.0-rust.3)
 
-現在の版はVisual 07（0.7.0-rust.2）です。利用するには[ビルド手順](BUILD.md)に従って、Rustと7-Zip 26.07 x64の解凍用DLLを用意してください。インストーラーや実行ファイルの配布はありません。ファイルの詳細とCLIのヘルプには開発時のプレビュー表記が残っています。
+[![圧縮ファイルのドロップと登録先への一括解凍。クリックで60秒版のMP4を開きます](docs/tour-ja.gif)](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-JA.mp4)
+
+## はじめに
+
+1. 上のZIPを自分だけが書き込める新しいローカルフォルダーにすべて展開します。
+2. `7z.dll` を同じ場所に置いたまま、`Dadbazip.exe` を起動します。7-Zipの別途インストールは不要です。
+3. 表示言語は初回にWindowsの設定に従います。歯車の **言語 / Language** から日本語・英語・Windowsの表示言語を選んで保存できます。
+
+0.7.0-rust.3は署名のないプレビュー版です。ファイルの関連付けや右クリックの登録は自動で行いません。従来版とは別の場所でお試しください。言語指定を保存すると旧版で設定を書き込めなくなる場合があります。
 
 ## 解凍するタイミングを選ぶ
 
@@ -25,7 +33,7 @@ Windows 11 x64でZIP・7z・RARを解凍するアプリです。日本語の画�
 
 ## CLIで解凍する
 
-ビルド後の `stage` フォルダーでPowerShellを開き、試験用の `sample.zip` と空の `out` フォルダーを用意します。次の例では元のファイルを残します。
+実行ファイルがあるフォルダーでPowerShellを開き、試験用の `sample.zip` と空の `out` フォルダーを用意します。次の例では元のファイルを残します。
 
 ```powershell
 .\Dadbazip.Cli.exe --help
@@ -51,10 +59,8 @@ AIから使う場合は、利用者が選んだ登録先のIDを `--id` で渡�
 - パスワードとその表示名はWindowsのDPAPIで保護します。登録先の名前とパスは実行ファイル横の `Hiraku.settings` に平文で保存します。自分だけが書き込める場所で使ってください。
 - ごみ箱への移動は初期設定でオフです。解凍結果を確認してから移動します。CLIではさらに `--recycle` の指定と入力1件が必要です。移動できない場合に完全削除する処理はありません。警告が出た場合は作業フォルダーに復号済みファイルが残っていないか確認してください。
 
-## 開発と旧版の資料
+## ビルドとライセンス
 
 画面、CLI、安全確認、解凍用DLLとの接続、右クリック拡張はRustで実装しています。実際の解凍には外部の7-Zip（C++）の `7z.dll` を読み込みます。
 
 [ビルドとテスト](BUILD.md) · [MITライセンス](LICENSE) · [依存先と再配布条件](NOTICES.md)
-
-[旧RC3の紹介動画を見る](https://github.com/desenrasca/Dadbazip/releases/download/tutorial-0.7.0-rc.3/Dadbazip-0.7.0-rc.3-JA.mp4)（60秒・日本語字幕）。動画は[旧版](https://github.com/desenrasca/Dadbazip/tree/63d13090e90ea6a6b34191de3381e759800ac918)のものです。現在はタイトルバーと圧縮ファイルを開いたときの動作が変わっています。

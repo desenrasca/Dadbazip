@@ -1,5 +1,6 @@
 //! Local settings shared with RC4. No registry calls or plaintext secrets on disk.
 use super::*;
+use dadba_gui::Language;
 use base64::{engine::general_purpose::STANDARD, Engine};
 use std::{
     io::Write,
@@ -82,7 +83,7 @@ pub fn label(entry: &str, i: usize) -> String {
         .split_once('|')
         .and_then(|(_, name)| unseal(name))
         .and_then(|v| String::from_utf16(&v[..v.len() - 1]).ok())
-        .unwrap_or_else(|| format!("保存パスワード {}", i + 1))
+        .unwrap_or_else(|| format!("{} {}", dadba_gui::tr("保存パスワード", "Password"), i + 1))
 }
 pub fn digest128(s: &str) -> Option<String> {
     Some(hash(s.as_bytes())?[..32].into())
@@ -92,6 +93,7 @@ pub fn id(path: &str) -> Option<String> {
 }
 #[derive(Clone, PartialEq, Eq)]
 pub struct Settings {
+    pub language: Language,
     pub open: bool,
     pub bin: bool,
     pub consent: bool,
@@ -125,6 +127,7 @@ impl Settings {
     }
     fn parse(raw: Option<String>) -> Self {
         let mut s = Settings {
+            language: Language::System,
             open: true,
             bin: false,
             consent: false,
@@ -155,6 +158,11 @@ impl Settings {
                 s.well_formed &= matches!(line, "Recycle=0" | "Recycle=1");
                 approvals += 1
             }
+            match line {
+                "Language=en" => s.language = Language::English,
+                "Language=ja" => s.language = Language::Japanese,
+                _ => {}
+            }
             if line == "Open=0" {
                 s.open = false
             }
@@ -175,6 +183,11 @@ impl Settings {
     }
     fn text(&self) -> String {
         let mut s = format!("Open={}\r\nRecycle={}\r\n", self.open as u8, self.bin as u8);
+        match self.language {
+            Language::Japanese => s.push_str("Language=ja\r\n"),
+            Language::English => s.push_str("Language=en\r\n"),
+            Language::System => {}
+        }
         for p in &self.paths {
             s.push_str(&format!("Path={p}\r\n"))
         }
@@ -185,6 +198,7 @@ impl Settings {
     }
     pub fn gui(&self) -> dadba_gui::Config {
         dadba_gui::Config {
+            language: self.language,
             open: self.open,
             recycle: self.bin,
             folders: self
@@ -304,7 +318,7 @@ fn change(f: impl FnOnce(&mut Settings) -> Option<()>) -> Option<()> {
         .lines()
         .any(|x| {
             !x.is_empty()
-                && !matches!(x, "Open=0" | "Open=1" | "Recycle=0" | "Recycle=1")
+                && !matches!(x, "Language=en" | "Language=ja" | "Open=0" | "Open=1" | "Recycle=0" | "Recycle=1")
                 && !x.starts_with("Path=")
                 && !x.starts_with("Key=")
         })
@@ -401,6 +415,7 @@ pub fn save(cfg: &dadba_gui::Config) -> bool {
             entries.push(line);
         }
         s.paths = entries;
+        s.language = cfg.language;
         s.open = cfg.open;
         s.bin = cfg.recycle;
         Some(())
@@ -432,4 +447,21 @@ pub fn remember(pw: &[u16], name: &str) -> bool {
         Some(())
     })
     .is_some()
+}
+
+#[test]
+fn language_roundtrip_preserves_protected_entries_and_consent() {
+    let old = "Open=0\r\nRecycle=0\r\nPath=C:\\demo|Work\r\nKey=opaque|label\r\n";
+    let mut cfg = Settings::parse(Some(old.into()));
+    assert_eq!(cfg.language, Language::System);
+    let epoch = cfg.epoch();
+    for lang in [Language::English, Language::Japanese, Language::System] {
+        cfg.language = lang;
+        let parsed = Settings::parse(Some(cfg.text()));
+        assert_eq!(parsed.language, lang);
+        assert_eq!(parsed.epoch(), epoch);
+        assert_eq!(parsed.keys, ["opaque|label"]);
+        assert!(!parsed.bin && !parsed.consent && !parsed.open);
+    }
+    assert_eq!(cfg.text(), old);
 }

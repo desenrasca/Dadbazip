@@ -1,6 +1,6 @@
-# Dadbazip Explorer menu · Visual 07
+# Dadbazip Explorer menu · 0.7.0-rust.3
 
-This Rust DLL implements the Windows 11 x64 Explorer submenu. Building it alone does not enable the menu.
+This Rust DLL implements the Windows 11 x64 Explorer submenu. The extension follows the saved language or the Windows display language. The portable ZIP does not register this menu.
 
 ## Build and tests
 

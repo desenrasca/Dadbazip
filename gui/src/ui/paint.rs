@@ -213,7 +213,7 @@ pub(super) unsafe fn caption(d: HDC, mut r: RECT, n: u32, s: &str, ink: u32) {
 pub(super) fn result_line(o: &Outcome, name: &str) -> String {
     let note = match (o.code, o.output.as_deref()) {
         (0, Some(path)) => format!("→  {}", fname(path)),
-        (7..=9, _) => "詳細を確認してください".to_owned(),
+        (7..=9, _) => tr("詳細を確認してください", "See details").to_owned(),
         _ => o.message.lines().next().unwrap_or("").to_owned(),
     };
     format!("{}\t{}\t{}", status(o.code), name, note)
@@ -246,11 +246,11 @@ pub(super) unsafe fn row(it: &DRAWITEMSTRUCT) {
     let name = parts.next().unwrap_or("");
     let note = parts.next().unwrap_or("");
     let (glyph, ink, bg) = match tag {
-        "✓ 完了" => (0xe73e, 0x63f2c7, 0x153c46),
-        "失敗" => (0xe783, ALERT, 0x452b40),
-        "中止" => (0xe711, 0xffcd83, 0x403546),
-        "要確認" => (0xe7ba, 0xffcd83, 0x403546),
-        "処理中" => (0xe895, BLUE, 0x153b60),
+        "✓ 完了" | "✓ Done" => (0xe73e, 0x63f2c7, 0x153c46),
+        "失敗" | "Failed" => (0xe783, ALERT, 0x452b40),
+        "中止" | "Stopped" => (0xe711, 0xffcd83, 0x403546),
+        "要確認" | "Check" => (0xe7ba, 0xffcd83, 0x403546),
+        "処理中" | "Active" => (0xe895, BLUE, 0x153b60),
         _ => (0xe823, 0xadd7ff, 0x253e5b),
     };
     let tag = tag.trim_start_matches("✓ ");

@@ -1,6 +1,6 @@
 [package]
 name="hiraku_core"
-version="0.7.0-rust.2"
+version="0.7.0-rust.3"
 edition="2021"
 license="MIT"
 [lib]

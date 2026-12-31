@@ -321,7 +321,7 @@ unsafe fn font(n: i32, bold: bool) -> HFONT {
         0,
         CLEARTYPE_QUALITY as _,
         0,
-        wz("Yu Gothic UI").as_ptr(),
+        wz(tr("Yu Gothic UI", "Segoe UI")).as_ptr(),
     )
 }
 struct Window {
@@ -347,7 +347,7 @@ unsafe fn visible(h: HWND, n: i32, on: bool) {
 unsafe fn sel(h: HWND, n: i32) -> Option<usize> {
     usize::try_from(SendMessageW(
         id(h, n),
-        if n == 112 { CB_GETCURSEL } else { LB_GETCURSEL },
+        if matches!(n,112|237) { CB_GETCURSEL } else { LB_GETCURSEL },
         0,
         0,
     ))
@@ -355,7 +355,7 @@ unsafe fn sel(h: HWND, n: i32) -> Option<usize> {
 }
 unsafe fn rows(h: HWND, n: i32, xs: &[String], index: usize) {
     let c = id(h, n);
-    let combo = n == 112;
+    let combo = matches!(n,112|237);
     SendMessageW(c, WM_SETREDRAW, 0, 0);
     SendMessageW(
         c,
@@ -576,7 +576,7 @@ impl Window {
             if m.message == WM_KEYDOWN {
                 let n = GetDlgCtrlID(m.hwnd);
                 let k = m.wParam as u16;
-                if n != 112 || SendMessageW(m.hwnd, CB_GETDROPPEDSTATE, 0, 0) == 0 {
+                if !matches!(n,112|237) || SendMessageW(m.hwnd, CB_GETDROPPEDSTATE, 0, 0) == 0 {
                     match k {
                         VK_ESCAPE => {
                             return (if !id(self.h, 110).is_null() { -4 } else { 2 }, 0, 0)
@@ -585,7 +585,7 @@ impl Window {
                         VK_F1 => return (102, 0, 0),
                         VK_RETURN => {
                             return (
-                                if matches!(n,101..=111|203|230..=239|2) {
+                                if matches!(n,101..=111|203|230..=236|2) {
                                     n
                                 } else if n == 114 {
                                     114
@@ -654,16 +654,16 @@ fn folder_labels(items: &[(String, PathBuf)], full: bool) -> Vec<String> {
 }
 pub(super) unsafe fn choose_target(folders: &[(String, PathBuf)]) -> Option<usize> {
     if folders.is_empty() {
-        alert("解凍先が登録されていません。");
+        alert(tr("解凍先が登録されていません。", "No saved folders."));
         return None;
     }
-    let win = Window::new("登録先を選択", 530, 304, null_mut(), false);
+    let win = Window::new(tr("登録先を選択", "Saved folders"), 530, 304, null_mut(), false);
     let h = win.h;
-    win.stat(216, "展開するフォルダを選択", 20, 14, 480, 0);
+    win.stat(216, tr("展開するフォルダを選択", "Choose a destination"), 20, 14, 480, 0);
     win.list(220, 20, 48, 490, 189);
     rows(h, 220, &folder_labels(folders, true), 0);
-    win.btn(2, "キャンセル", 244, 251, 123);
-    win.btn(1, "解凍する", 378, 251, 132);
+    win.btn(2, tr("キャンセル", "Cancel"), 244, 251, 123);
+    win.btn(1, tr("解凍する", "Extract"), 378, 251, 132);
     color(h, 1, 1);
     win.show(220);
     loop {
@@ -675,15 +675,15 @@ pub(super) unsafe fn choose_target(folders: &[(String, PathBuf)]) -> Option<usiz
     }
 }
 unsafe fn password(owner: HWND, file: &Path, retry: bool) -> Answer {
-    let win = Window::new("パスワード", 480, 272, owner, false);
+    let win = Window::new(tr("パスワード", "Password"), 480, 272, owner, false);
     let h = win.h;
     win.stat(216, &fname(file), 21, 12, 438, 0);
     win.stat(
         if retry { 219 } else { 214 },
         if retry {
-            "パスワードが違うか、圧縮ファイルが破損しています"
+            tr("パスワードが違うか、圧縮ファイルが破損しています", "Incorrect password or damaged archive")
         } else {
-            "解凍パスワードを入力"
+            tr("解凍パスワードを入力", "Enter the archive password")
         },
         21,
         43,
@@ -691,12 +691,12 @@ unsafe fn password(owner: HWND, file: &Path, retry: bool) -> Answer {
         0,
     );
     win.edit(201, "", 21, 75, 438, true);
-    win.btn(203, "□  成功時だけパスワードを保存", 17, 106, 253);
-    win.stat(215, "名前（任意）", 21, 150, 100, 0);
+    win.btn(203, tr("□  成功時だけパスワードを保存", "□  Save only on success"), 17, 106, 253);
+    win.stat(215, tr("名前（任意）", "Name (optional)"), 21, 150, 106, 0);
     win.edit(202, "", 130, 151, 329, false);
     EnableWindow(id(h, 202), 0);
-    win.btn(2, "キャンセル", 195, 213, 124);
-    win.btn(1, "解凍する", 332, 213, 127);
+    win.btn(2, tr("キャンセル", "Cancel"), 195, 213, 124);
+    win.btn(1, tr("解凍する", "Extract"), 332, 213, 127);
     color(h, 1, 1);
     win.show(201);
     let mut save = false;
@@ -714,9 +714,9 @@ unsafe fn password(owner: HWND, file: &Path, retry: bool) -> Answer {
                     h,
                     203,
                     if save {
-                        "☑  成功時だけパスワードを保存"
+                        tr("☑  成功時だけパスワードを保存", "☑  Save only on success")
                     } else {
-                        "□  成功時だけパスワードを保存"
+                        tr("□  成功時だけパスワードを保存", "□  Save only on success")
                     },
                 );
             }
@@ -724,7 +724,7 @@ unsafe fn password(owner: HWND, file: &Path, retry: bool) -> Answer {
                 let mut pw = Zeroizing::new(vec![0u16; 514]);
                 let len = GetWindowTextW(id(h, 201), pw.as_mut_ptr(), 514) as usize;
                 if len > 512 || char::decode_utf16(pw[..len].iter().copied()).any(|x| x.is_err()) {
-                    warn(h, "パスワードを確認してください（最大512文字）。");
+                    warn(h, tr("パスワードを確認してください（最大512文字）。", "Check the password (up to 512 characters)."));
                 } else if len > 0 {
                     pw.truncate(len + 1);
                     let name = Zeroizing::new(if save {
@@ -744,7 +744,7 @@ unsafe fn password(owner: HWND, file: &Path, retry: bool) -> Answer {
 }
 unsafe fn browse(h: HWND) -> Option<PathBuf> {
     let mut name = [0u16; 260];
-    let caption = wz("展開するフォルダを選択");
+    let caption = wz(tr("展開するフォルダを選択", "Choose a destination"));
     let item = SHBrowseForFolderW(&BROWSEINFOW {
         hwndOwner: h,
         pszDisplayName: name.as_mut_ptr(),
@@ -759,14 +759,14 @@ unsafe fn browse(h: HWND) -> Option<PathBuf> {
     let ok = SHGetPathFromIDListW(item, buf.as_mut_ptr());
     CoTaskMemFree(item as _);
     if ok == 0 {
-        warn(h, "利用できるローカルフォルダを選択してください。");
+        warn(h, tr("利用できるローカルフォルダを選択してください。", "Choose an accessible local folder."));
         return None;
     }
     Some(OsString::from_wide(&buf[..buf.iter().position(|&x| x == 0)?]).into())
 }
 unsafe fn choose(h: HWND) -> Vec<PathBuf> {
     let mut buffer = vec![0u16; 65536];
-    let filter = wz("圧縮ファイル（ZIP、7z、RAR）\0*.zip;*.7z;*.rar\0");
+    let filter = wz(tr("圧縮ファイル（ZIP、7z、RAR）\0*.zip;*.7z;*.rar\0", "Archives (ZIP, 7z, RAR)\0*.zip;*.7z;*.rar\0"));
     let mut o = OPENFILENAMEW {
         lStructSize: std::mem::size_of::<OPENFILENAMEW>() as _,
         hwndOwner: h,
@@ -834,7 +834,7 @@ fn add_folders(
     ps: Vec<PathBuf>,
 ) -> Result<usize, &'static str> {
     if ps.is_empty() || ps.iter().any(|p| !local_path(p) || !p.is_dir()) {
-        return Err("登録できるフォルダだけを指定してください。");
+        return Err(tr("登録できるフォルダだけを指定してください。", "Drop only valid folders here."));
     }
     let n = items.len();
     for p in ps {
@@ -843,19 +843,19 @@ fn add_folders(
         }
     }
     if n == items.len() {
-        Err("すでに登録されています。")
+        Err(tr("すでに登録されています。", "Folder already saved."))
     } else {
         Ok(items.len() - n)
     }
 }
 unsafe fn edit_folder(parent: HWND, old: Option<&(String, PathBuf)>) -> Option<(String, PathBuf)> {
-    let win = Window::new("解凍先の編集", 512, 232, parent, false);
+    let win = Window::new(tr("解凍先の編集", "Edit destination"), 512, 232, parent, false);
     let h = win.h;
     let mut path = match old {
         Some((_, p)) => p.clone(),
         None => browse(h)?,
     };
-    win.stat(216, "表示名（任意）", 20, 12, 300, 0);
+    win.stat(216, tr("表示名（任意）", "Display name (optional)"), 20, 12, 300, 0);
     win.edit(
         201,
         &old.map(|x| x.0.clone()).unwrap_or_else(|| fname(&path)),
@@ -865,9 +865,9 @@ unsafe fn edit_folder(parent: HWND, old: Option<&(String, PathBuf)>) -> Option<(
         false,
     );
     win.stat(214, &path.display().to_string(), 20, 103, 360, 0);
-    win.btn(230, "参照…", 388, 100, 104);
-    win.btn(2, "キャンセル", 231, 173, 122);
-    win.btn(1, "決定", 365, 173, 127);
+    win.btn(230, tr("参照…", "Browse…"), 388, 100, 104);
+    win.btn(2, tr("キャンセル", "Cancel"), 231, 173, 122);
+    win.btn(1, tr("決定", "OK"), 365, 173, 127);
     color(h, 1, 1);
     win.show(201);
     loop {
@@ -884,7 +884,7 @@ unsafe fn edit_folder(parent: HWND, old: Option<&(String, PathBuf)>) -> Option<(
                 if !s.contains(['|', '\r', '\n']) && local_path(&path) && path.is_dir() {
                     return Some((s.trim().into(), path));
                 }
-                warn(h, "名前とフォルダを確認してください。");
+                warn(h, tr("名前とフォルダを確認してください。", "Check the name and folder."));
             }
             _ => {}
         }
@@ -892,15 +892,15 @@ unsafe fn edit_folder(parent: HWND, old: Option<&(String, PathBuf)>) -> Option<(
 }
 fn recycle_text(b: bool) -> &'static str {
     if b {
-        "☑  解凍後に圧縮ファイルをごみ箱へ"
+        tr("☑  解凍後に圧縮ファイルをごみ箱へ", "☑  Recycle after extraction")
     } else {
-        "◇  圧縮ファイルを残す"
+        tr("◇  圧縮ファイルを残す", "◇  Keep originals")
     }
 }
 unsafe fn turn_bin(h: HWND, v: bool) -> bool {
     !v || confirm(
         h,
-        "解凍と整合性の確認に成功した場合だけ、元の圧縮ファイルをごみ箱に移動しますか？",
+        tr("解凍と整合性の確認に成功した場合だけ、元の圧縮ファイルをごみ箱に移動しますか？", "Move originals to the Recycle Bin only after successful extraction and verification?"),
     )
 }
 unsafe fn commit(h: HWND, cfg: &mut Config, next: Config, k: &Hooks) -> bool {
@@ -910,18 +910,18 @@ unsafe fn commit(h: HWND, cfg: &mut Config, next: Config, k: &Hooks) -> bool {
     } else {
         warn(
             h,
-            "設定を保存できません。場所や権限を確認し、設定を開き直してください。",
+            tr("設定を保存できません。場所や権限を確認し、設定を開き直してください。", "Could not save settings. Check the location and permissions, then reopen Settings."),
         );
         false
     }
 }
 unsafe fn settings(parent: HWND, cfg: &mut Config, k: &Hooks) {
-    let win = Window::new("設定", 532, 493, parent, false);
+    let win = Window::new(tr("設定", "Settings"), 532, 493, parent, false);
     let h = win.h;
     let mut next = cfg.clone();
     win.stat(
         216,
-        "登録先     /     フォルダをここへドロップ",
+        tr("登録先     /     フォルダをここへドロップ", "Saved folders     /     Drop folders here"),
         21,
         12,
         481,
@@ -930,17 +930,17 @@ unsafe fn settings(parent: HWND, cfg: &mut Config, k: &Hooks) {
     win.list(220, 21, 45, 490, 135);
     rows(h, 220, &folder_labels(&next.folders, true), 0);
     for (n, t, x, w) in [
-        (230, "＋ 追加", 21, 94),
-        (231, "編集", 121, 89),
+        (230, tr("＋ 追加", "＋ Add"), 21, 94),
+        (231, tr("編集", "Edit"), 121, 89),
         (232, "↑", 216, 54),
         (233, "↓", 276, 54),
-        (234, "一覧から外す", 336, 175),
+        (234, tr("一覧から外す", "Remove from list"), 336, 175),
     ] {
         win.btn(n, t, x, 188, w);
     }
     win.stat(
         217,
-        "保存パスワード     /     削除は即時反映",
+        tr("保存パスワード     /     削除は即時反映", "Passwords     /     Deletion is immediate"),
         21,
         237,
         470,
@@ -948,11 +948,17 @@ unsafe fn settings(parent: HWND, cfg: &mut Config, k: &Hooks) {
     );
     win.list(222, 21, 270, 364, 81);
     rows(h, 222, &cfg.keys, 0);
-    win.btn(235, "削除", 395, 270, 116);
+    win.btn(235, tr("削除", "Delete"), 395, 270, 116);
     win.btn(236, recycle_text(next.recycle), 21, 371, 245);
+    win.stat(238, "言語 / Language", 284, 356, 215, 2);
+    win.add(237, "COMBOBOX", "", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST as u32,
+            (285, 381, 226, 132), 0);
+    let languages = [Language::System, Language::Japanese, Language::English];
+    rows(h, 237, &[tr("Windows の表示言語", "Windows default").into(), "日本語".into(), "English".into()],
+         languages.iter().position(|&l| l == next.language).unwrap_or(0));
     color(h, 236, if next.recycle { 2 } else { 0 });
-    win.btn(2, "キャンセル", 248, 439, 125);
-    win.btn(1, "保存", 385, 439, 126);
+    win.btn(2, tr("キャンセル", "Cancel"), 248, 439, 125);
+    win.btn(1, tr("保存", "Save"), 385, 439, 126);
     color(h, 1, 1);
     DragAcceptFiles(h, 1);
     win.show(220);
@@ -963,6 +969,8 @@ unsafe fn settings(parent: HWND, cfg: &mut Config, k: &Hooks) {
         match n {
             2 => return,
             1 => {
+                let Some(&language) = sel(h, 237).and_then(|i| languages.get(i)) else { continue };
+                next.language = language;
                 if commit(h, cfg, next.clone(), k) {
                     return;
                 }
@@ -978,9 +986,9 @@ unsafe fn settings(parent: HWND, cfg: &mut Config, k: &Hooks) {
             }
             235 => {
                 if let Some(i) = sel(h, 222) {
-                    if i<cfg.keys.len()&&confirm(h,"選択したパスワードを今すぐ削除しますか？\nキャンセルしても削除は取り消せません。"){
+                    if i<cfg.keys.len()&&confirm(h,tr("選択したパスワードを今すぐ削除しますか？\nキャンセルしても削除は取り消せません。", "Delete the selected password now?\nCanceling will not undo this action.")){
  if (k.forget)(i){cfg.keys.remove(i);next.keys=cfg.keys.clone();rows(h,222,&cfg.keys,i);}
- else{warn(h,"削除できませんでした。設定を開き直してください。");}
+ else{warn(h,tr("削除できませんでした。設定を開き直してください。", "Could not delete. Reopen Settings."));}
  }
                 }
                 continue;
@@ -988,7 +996,7 @@ unsafe fn settings(parent: HWND, cfg: &mut Config, k: &Hooks) {
             -2 => {
                 let (files, p) = dropped(data);
                 if p.y > px(226) {
-                    warn(h, "登録先一覧にフォルダをドロップしてください。");
+                    warn(h, tr("登録先一覧にフォルダをドロップしてください。", "Drop folders on the saved folders list."));
                     continue;
                 }
                 if let Err(e) = add_folders(&mut next.folders, files) {
@@ -1011,7 +1019,7 @@ unsafe fn settings(parent: HWND, cfg: &mut Config, k: &Hooks) {
                         .enumerate()
                         .any(|(i, (_, p))| edit != Some(i) && same(p, &v.1))
                     {
-                        warn(h, "すでに登録されています。");
+                        warn(h, tr("すでに登録されています。", "Folder already saved."));
                         continue;
                     }
                     if let Some(i) = edit {
@@ -1050,14 +1058,14 @@ unsafe fn over_saved_card(h: HWND, pt: POINT) -> bool {
     PtInRect(&bounds, pt) != 0
 }
 
-unsafe fn tool_hints(h: HWND) {
+unsafe fn tool_hints(h: HWND) -> HWND {
     // Owned popup. Windows destroys it with the main window. Text has static lifetime.
     let tip = CreateWindowExW(WS_EX_TOPMOST | WS_EX_NOACTIVATE, TOOLTIPS_CLASSW,
         null(), WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX, CW_USEDEFAULT, CW_USEDEFAULT,
         CW_USEDEFAULT, CW_USEDEFAULT, h, null_mut(), GetModuleHandleW(null()), null());
-    if tip.is_null() { return; }
-    for (n, title) in [(101,windows_sys::core::w!("設定  (Ctrl + ,)")),
-                       (102,windows_sys::core::w!("ヘルプ  (F1)"))] {
+    if tip.is_null() { return tip; }
+    for (n, title) in [(101,if english() { windows_sys::core::w!("Settings  (Ctrl + ,)") } else { windows_sys::core::w!("設定  (Ctrl + ,)") }),
+                       (102,if english() { windows_sys::core::w!("Help  (F1)") } else { windows_sys::core::w!("ヘルプ  (F1)") })] {
         let info = TTTOOLINFOW {
             // TTTOOLINFO_V2_SIZE works with both v5 and v6 common controls.
             cbSize: std::mem::offset_of!(TTTOOLINFOW, lpReserved) as _,
@@ -1068,24 +1076,25 @@ unsafe fn tool_hints(h: HWND) {
         };
         SendMessageW(tip, TTM_ADDTOOLW, 0, &info as *const _ as _);
     }
+    tip
 }
 unsafe fn layout(w: &Window, quick: bool) {
     let h = w.h;
     if quick {
-        w.stat(216, "解凍中…", 22, 18, 465, 0);
+        w.stat(216, tr("解凍中…", "Extracting…"), 22, 18, 465, 0);
         w.stat(113, "", 22, 55, 465, 0);
-        w.btn(110, "中止", 349, 114, 135);
+        w.btn(110, tr("中止", "Stop"), 349, 114, 135);
         return;
     }
     w.stat(115, "", 156, 79, 270, 1);
     w.stat(116, "", 175, 108, 232, 2);
     w.btn(103, "", 211, 135, 160);
-    w.btn(104, "解凍する", 300, 135, 154);
-    w.stat(117, "展開先", 45, 197, 155, 0);
-    w.stat(118, "フォルダをドロップして登録  ↓", 319, 197, 215, 2);
-    w.btn(105, "▢  同じ場所", 43, 231, 162);
-    w.btn(106, "▱  場所を指定", 210, 231, 162);
-    w.btn(107, "☆  登録先", 377, 231, 162);
+    w.btn(104, tr("解凍する", "Extract"), 300, 135, 154);
+    w.stat(117, tr("展開先", "Destination"), 45, 197, 155, 0);
+    w.stat(118, tr("フォルダをドロップして登録  ↓", "Drop a folder here to save  ↓"), 319, 197, 215, 2);
+    w.btn(105, tr("▢  同じ場所", "▢  Same folder"), 43, 231, 162);
+    w.btn(106, tr("▱  場所を指定", "▱  Browse"), 210, 231, 162);
+    w.btn(107, tr("☆  登録先", "☆  Saved"), 377, 231, 162);
     w.stat(121, "", 75, 276, 370, 0);
     w.add(
         112,
@@ -1095,19 +1104,18 @@ unsafe fn layout(w: &Window, quick: bool) {
         (46, 275, 401, 240),
         0,
     );
-    w.btn(108, "参照…", 455, 272, 84);
+    w.btn(108, tr("参照…", "Browse…"), 455, 272, 84);
     w.stat(119, "", 46, 304, 490, 2);
     w.btn(109, "", 26, 342, 184);
     w.btn(111, "", 328, 342, 224);
-    w.btn(101, "設定", 347, 4, 36);
-    w.btn(102, "ヘルプ", 388, 4, 36);
+    w.btn(101, tr("設定", "Settings"), 347, 4, 36);
+    w.btn(102, tr("ヘルプ", "Help"), 388, 4, 36);
     frame::track_actions(h);
-    tool_hints(h);
-    w.stat(113, "処理一覧", 56, 377, 404, 0);
-    w.btn(110, "解除", 471, 373, 85);
+    w.stat(113, tr("処理一覧", "Queue"), 56, 377, 404, 0);
+    w.btn(110, tr("解除", "Clear"), 471, 373, 85);
     visible(h, 110, false);
     w.list(114, 26, 413, 530, 145);
-    w.stat(221, "ドロップするとすぐに解凍します", 199, 472, 214, 0);
+    w.stat(221, tr("ドロップするとすぐに解凍します", "Drop to extract immediately"), 199, 472, 214, 0);
     frame::layout(h);
     DragAcceptFiles(h, 1);
 }
@@ -1116,9 +1124,9 @@ unsafe fn switches(h: HWND, cfg: &Config) {
         h,
         109,
         if cfg.open {
-            "☑  解凍後にフォルダを開く"
+            tr("☑  解凍後にフォルダを開く", "☑  Open after extraction")
         } else {
-            "□  解凍後にフォルダを開く"
+            tr("□  解凍後にフォルダを開く", "□  Open after extraction")
         },
     );
     label(h, 111, recycle_text(cfg.recycle));
@@ -1126,9 +1134,9 @@ unsafe fn switches(h: HWND, cfg: &Config) {
 }
 unsafe fn route(h: HWND, mode: i32, path: &Option<PathBuf>, cfg: &Config) {
     for (n, title) in [
-        (105, "同じ場所"),
-        (106, "場所を指定"),
-        (107, "登録先"),
+        (105, tr("同じ場所", "Same folder")),
+        (106, tr("場所を指定", "Browse")),
+        (107, tr("登録先", "Saved")),
     ] {
         label(
             h,
@@ -1157,8 +1165,8 @@ unsafe fn route(h: HWND, mode: i32, path: &Option<PathBuf>, cfg: &Config) {
     let info: String;
     match mode {
         105 => {
-            label(h, 121, "圧縮ファイルと同じフォルダに解凍");
-            info = "中身がひとつのフォルダなら、そのまま使います".into();
+            label(h, 121, tr("圧縮ファイルと同じフォルダに解凍", "Next to each archive"));
+            info = tr("中身がひとつのフォルダなら、そのまま使います", "A single top-level folder is used as is").into();
         }
         106 => {
             label(
@@ -1167,20 +1175,20 @@ unsafe fn route(h: HWND, mode: i32, path: &Option<PathBuf>, cfg: &Config) {
                 &path
                     .as_ref()
                     .map(|p| p.display().to_string())
-                    .unwrap_or_else(|| "フォルダを選んでください".into()),
+                    .unwrap_or_else(|| tr("フォルダを選んでください", "Choose a folder").into()),
             );
-            label(h, 108, "参照…");
-            info = "今回の画面でのみ有効です".into();
+            label(h, 108, tr("参照…", "Browse…"));
+            info = tr("今回の画面でのみ有効です", "Applies to this window only").into();
         }
         _ => {
-            label(h, 108, "編集…");
+            label(h, 108, tr("編集…", "Edit…"));
             if let Some(p) = sel(h, 112).and_then(|i| cfg.folders.get(i)) {
-                info = format!("展開先  ›   {}", p.1.display());
+                info = localized!("展開先  ›   {}", "Output  ›   {}", p.1.display());
             } else if !cfg.folders.is_empty() {
-                info = "登録先を選んでください".into();
+                info = tr("登録先を選んでください", "Choose a saved folder").into();
             } else {
-                label(h, 121, "登録先がありません");
-                info = "登録先ボタンへフォルダをドロップして登録".into();
+                label(h, 121, tr("登録先がありません", "No saved folders"));
+                info = tr("登録先ボタンへフォルダをドロップして登録", "Drop a folder on Saved to add it").into();
             }
         }
     }
@@ -1196,26 +1204,26 @@ unsafe fn pending_ui(h: HWND, q: &[Input]) {
     MoveWindow(id(h, 103), frame::offset(h)+px(x), px(frame::BAR)+px(135), px(w), px(33), 1);
     color(h, 103, (!b) as _);
     color(h, 104, 1);
-    label(h, 110, "解除");
+    label(h, 110, tr("解除", "Clear"));
     if b {
-        label(h, 103, "＋  ファイルを追加…");
-        label(h, 115, &format!("圧縮ファイル {} 件が待機中", q.len()));
-        label(h, 116, "展開先を選んでから解凍できます");
-        label(h, 113, &format!("待機中   {} 件", q.len()));
+        label(h, 103, tr("＋  ファイルを追加…", "＋  Add files…"));
+        label(h, 115, &localized!("圧縮ファイル {} 件が待機中", "Queued archives: {}", q.len()));
+        label(h, 116, tr("展開先を選んでから解凍できます", "Choose a folder, then click Extract"));
+        label(h, 113, &localized!("待機中   {} 件", "Queued: {}", q.len()));
         let current = sel(h, 114).unwrap_or_default();
         rows(
             h,
             114,
             &q.iter()
-                .map(|x| format!("待機\t{}", fname(&x.src)))
+                .map(|x| localized!("待機\t{}", "Ready\t{}", fname(&x.src)))
                 .collect::<Vec<_>>(),
             current,
         );
     } else {
-        label(h, 103, "＋  ファイルを選択…");
-        label(h, 115, "圧縮ファイルをここにドロップ");
+        label(h, 103, tr("＋  ファイルを選択…", "＋  Select files…"));
+        label(h, 115, tr("圧縮ファイルをここにドロップ", "Drop archives here"));
         label(h, 116, "ZIP    /    7z    /    RAR");
-        label(h, 113, "処理一覧");
+        label(h, 113, tr("処理一覧", "Queue"));
         rows(h, 114, &[], 0);
     }
 }
@@ -1237,13 +1245,13 @@ fn prepare(files: Vec<PathBuf>, old: &[Input], k: &Hooks) -> Result<Vec<Input>, 
                 "zip" | "7z" | "rar"
             )
         {
-            return Err("ZIP、7z、RAR形式の圧縮ファイルを選んでください。");
+            return Err(tr("ZIP、7z、RAR形式の圧縮ファイルを選んでください。", "Choose ZIP, 7z or RAR archives."));
         }
         if old.iter().chain(&batch).any(|i| same(&i.src, &p)) {
             continue;
         }
         let stamp =
-            (k.stamp)(&p).ok_or("圧縮ファイルを確認できません。場所とアクセス権を確認してください。")?;
+            (k.stamp)(&p).ok_or(tr("圧縮ファイルを確認できません。場所とアクセス権を確認してください。", "Cannot verify the archive. Check the location and permissions."))?;
         batch.push(Input {
             src: p,
             stamp: Some(stamp),
@@ -1260,10 +1268,10 @@ fn ask(retry: bool) -> Answer {
 }
 fn status(c: i32) -> &'static str {
     match c {
-        0 => "✓ 完了",
-        6 => "中止",
-        7..=9 => "要確認",
-        _ => "失敗",
+        0 => tr("✓ 完了", "✓ Done"),
+        6 => tr("中止", "Stopped"),
+        7..=9 => tr("要確認", "Check"),
+        _ => tr("失敗", "Failed"),
     }
 }
 fn detail(o: &Outcome) -> String {
@@ -1287,12 +1295,12 @@ unsafe fn process(
 ) -> i32 {
     let h = win.h;
     if dst.as_ref().is_some_and(|p| !local_path(p) || !p.is_dir()) {
-        warn(h, "利用できる展開先を選択してください。");
+        warn(h, tr("利用できる展開先を選択してください。", "Choose an accessible destination."));
         return 3;
     }
     let timer = SetTimer(h, 1, 65, None);
     if timer == 0 {
-        warn(h, "進捗表示を開始できません。");
+        warn(h, tr("進捗表示を開始できません。", "Could not start the progress window."));
         return if quick { 4 } else { -1 };
     }
     if !quick {
@@ -1304,10 +1312,10 @@ unsafe fn process(
         visible(h, 114, true);
         visible(h, 221, false);
         visible(h, 110, true);
-        label(h, 110, "中止");
+        label(h, 110, tr("中止", "Stop"));
         color(h, 110, 2);
-        label(h, 115, "解凍しています");
-        label(h, 116, "Esc で中止");
+        label(h, 115, tr("解凍しています", "Extracting"));
+        label(h, 116, tr("Esc で中止", "Esc to stop"));
         SetFocus(id(h, 110));
     }
     let stop = Arc::new(AtomicBool::new(false));
@@ -1316,7 +1324,7 @@ unsafe fn process(
     let mut code = 0;
     let mut lines: Vec<_> = items
         .iter()
-        .map(|x| format!("待機\t{}", fname(&x.src)))
+        .map(|x| localized!("待機\t{}", "Ready\t{}", fname(&x.src)))
         .collect();
     let mut messages = Vec::new();
     details.clear();
@@ -1326,13 +1334,13 @@ unsafe fn process(
             Outcome {
                 code: 6,
                 output: None,
-                message: "未処理".into(),
+                message: tr("未処理", "Skipped").into(),
             }
         } else {
             if quick {
                 label(h, 216, &name);
             } else {
-                lines[i] = format!("処理中\t{}", name);
+                lines[i] = localized!("処理中\t{}", "Active\t{}", name);
                 rows(h, 114, &lines, i);
             }
             let mut started = Instant::now();
@@ -1368,7 +1376,7 @@ unsafe fn process(
                 let pct = (done.saturating_mul(100) / total.max(1)).min(100);
                 meter(h, quick, pct as isize);
                 let progress = if total == 0 {
-                    "圧縮ファイルを確認中".into()
+                    tr("圧縮ファイルを確認中", "Checking archive").into()
                 } else {
                     format!(
                         "{}%    {:.1} / {:.1} MiB",
@@ -1381,9 +1389,9 @@ unsafe fn process(
                     h,
                     113,
                     &if stop.load(Ordering::Acquire) {
-                        "中止しています…".into()
+                        tr("中止しています…", "Stopping…").into()
                     } else {
-                        format!("解凍中   {} / {}     {}", i + 1, items.len(), progress)
+                        localized!("解凍中   {} / {}     {}", "Extracting   {} / {}     {}", i + 1, items.len(), progress)
                     },
                 );
                 if quick
@@ -1406,7 +1414,7 @@ unsafe fn process(
             worker.join().unwrap_or_else(|_| Outcome {
                 code: 9,
                 output: None,
-                message: "処理結果を確認できません。圧縮ファイルと展開先を確認してください。".into(),
+                message: tr("処理結果を確認できません。圧縮ファイルと展開先を確認してください。", "Unknown result. Check the archive and destination.").into(),
             })
         };
         let c = result.code;
@@ -1447,16 +1455,16 @@ unsafe fn process(
         visible(h, 221, false);
         visible(h, 114, true);
         rows(h, 114, &lines, 0);
-        let mut summary = format!("完了 {} 件", outputs.len());
+        let mut summary = localized!("完了 {} 件", "Done: {}", outputs.len());
         if failures != 0 {
-            summary.push_str(&format!("     失敗・要確認 {} 件", failures));
+            summary.push_str(&localized!("     失敗・要確認 {} 件", "     Failed or needs review: {}", failures));
         }
         if code == 6 || stop.load(Ordering::Acquire) {
-            summary.push_str("     中止");
+            summary.push_str(tr("     中止", "     Stopped"));
         }
         label(h, 113, &summary);
         if let Some(p) = outputs.first() {
-            label(h, 119, &format!("展開先  ›   {}", p.display()));
+            label(h, 119, &localized!("展開先  ›   {}", "Output  ›   {}", p.display()));
         }
         if code >= 7 {
             warn(h, &messages.join("\n\n"));
@@ -1483,7 +1491,7 @@ pub(super) unsafe fn main_loop(mode: Mode, mut cfg: Config, hooks: Hooks) -> i32
     let mut details = vec![];
     let mut pending = match mode {
         Mode::Quick(files, dst) => {
-            let w = Window::new("Dadbazip  /  解凍の進捗", 506, 168, null_mut(), true);
+            let w = Window::new(tr("Dadbazip  /  解凍の進捗", "Dadbazip  /  Extraction progress"), 506, 168, null_mut(), true);
             layout(&w, true);
             let inputs = files
                 .into_iter()
@@ -1508,6 +1516,7 @@ pub(super) unsafe fn main_loop(mode: Mode, mut cfg: Config, hooks: Hooks) -> i32
     let mut dest = 105;
     let mut manual = None;
     layout(&win, false);
+    let mut tip = tool_hints(h);
     switches(h, &cfg);
     rows(h, 112, &folder_labels(&cfg.folders, false), 0);
     route(h, dest, &manual, &cfg);
@@ -1522,15 +1531,35 @@ pub(super) unsafe fn main_loop(mode: Mode, mut cfg: Config, hooks: Hooks) -> i32
  -3 if !pending.is_empty()=>if let Some(i)=sel(h,114){if i<pending.len(){pending.remove(i);pending_ui(h,&pending);}},
  101|108 if n==101||dest==107=>{
  let previous=sel(h,112).and_then(|i|cfg.folders.get(i)).map(|x|x.1.clone());
- let Some(fresh)=(hooks.refresh)() else{warn(h,"設定を読み込めません。変更せずに終了します。");continue;};
+ let Some(fresh)=(hooks.refresh)() else{warn(h,tr("設定を読み込めません。変更せずに終了します。", "Cannot read settings. No changes made."));continue;};
  cfg=fresh;
- settings(h,&mut cfg,&hooks);switches(h,&cfg);
+ settings(h,&mut cfg,&hooks);
+ let previous_language = english();
+ set_language(cfg.language);
+ if previous_language != english() {
+     if !tip.is_null() { DestroyWindow(tip); }
+     tip = tool_hints(h);
+     label(h,101,tr("設定","Settings"));
+     label(h,102,tr("ヘルプ","Help"));
+     label(h,104,tr("解凍する","Extract"));
+     label(h,117,tr("展開先","Destination"));
+     label(h,118,tr("フォルダをドロップして登録  ↓","Drop a folder here to save  ↓"));
+     label(h,221,tr("ドロップするとすぐに解凍します","Drop to extract immediately"));
+     if details.is_empty() || !pending.is_empty() {
+         pending_ui(h,&pending);
+     } else {
+         // Retain the previous run's rows and details in their original language.
+         label(h,103,tr("＋  ファイルを選択…","＋  Select files…"));
+         label(h,115,tr("圧縮ファイルをここにドロップ","Drop archives here"));
+     }
+ }
+ switches(h,&cfg);
  let i=previous.as_ref().and_then(|p|cfg.folders.iter().position(|x|same(p,&x.1))).unwrap_or(0);
  rows(h,112,&folder_labels(&cfg.folders,false),i);
  if dest==107&&!previous.as_ref().is_some_and(|p|cfg.folders.get(i).is_some_and(|x|same(p,&x.1))){SendMessageW(id(h,112),CB_SETCURSEL,usize::MAX,0);}
  route(h,dest,&manual,&cfg);
  }
- 102=>warn(h,"設定  Ctrl + ,\nヘルプ  F1\nファイルを選択  Ctrl + O\n中止・待機を解除  Esc\n待機中の選択項目を外す  Delete\n結果の詳細  Enter\n\n通常はドロップするとすぐに解凍します。圧縮ファイルを開いたときは、展開先を確認して「解凍する」を押してください。\nフォルダは「登録先」にドロップすると登録できます。"),
+ 102=>warn(h,tr("設定  Ctrl + ,\nヘルプ  F1\nファイルを選択  Ctrl + O\n中止・待機を解除  Esc\n待機中の選択項目を外す  Delete\n結果の詳細  Enter\n\n通常はドロップするとすぐに解凍します。圧縮ファイルを開いたときは、展開先を確認して「解凍する」を押してください。\nフォルダは「登録先」にドロップすると登録できます。", "Settings  Ctrl + ,\nHelp  F1\nSelect files  Ctrl + O\nStop or clear queue  Esc\nRemove selected pending item  Delete\nView result details  Enter\n\nDropping archives normally starts extraction immediately. Opening archives queues them instead. Choose a destination and click Extract.\nDrop a folder on Saved to add it.")),
  105..=108=>{
  if n==108&&dest!=106{continue;}
  if n==108||n==106&&manual.is_none(){if let Some(p)=browse(h){manual=Some(p);}else{continue;}}
@@ -1553,7 +1582,7 @@ pub(super) unsafe fn main_loop(mode: Mode, mut cfg: Config, hooks: Hooks) -> i32
  let mut next=cfg.clone();
  match add_folders(&mut next.folders,files){
  Err(e)=>warn(h,e),
- Ok(count)=>{let prev=sel(h,112);if commit(h,&mut cfg,next,&hooks){rows(h,112,&folder_labels(&cfg.folders,false),prev.unwrap_or(0));if dest==107&&prev.is_none(){SendMessageW(id(h,112),CB_SETCURSEL,usize::MAX,0);}route(h,dest,&manual,&cfg);label(h,118,&format!("{} 件を登録しました",count));}}
+ Ok(count)=>{let prev=sel(h,112);if commit(h,&mut cfg,next,&hooks){rows(h,112,&folder_labels(&cfg.folders,false),prev.unwrap_or(0));if dest==107&&prev.is_none(){SendMessageW(id(h,112),CB_SETCURSEL,usize::MAX,0);}route(h,dest,&manual,&cfg);label(h,118,&localized!("{} 件を登録しました", "Folders added: {}",count));}}
  }continue;
  }
  match prepare(files,&pending,&hooks){
@@ -1579,13 +1608,13 @@ pub(super) unsafe fn main_loop(mode: Mode, mut cfg: Config, hooks: Hooks) -> i32
                 .as_deref()
                 .is_some_and(|p| local_path(p) && p.is_dir())
         {
-            warn(h, "利用できる展開先を選んでください。");
+            warn(h, tr("利用できる展開先を選んでください。", "Choose an accessible destination."));
             continue;
         }
         if !(hooks.is_current)() {
             warn(
                 h,
-                "設定が変わりました。設定画面で確認してから、もう一度お試しください。",
+                tr("設定が変わりました。設定画面で確認してから、もう一度お試しください。", "Settings changed. Review Settings and try again."),
             );
             continue;
         }
@@ -1635,7 +1664,7 @@ mod tests {
             message: "remaining".to_owned(),
         };
         let s = detail(&result);
-        assert!(s.contains("要確認") && s.contains(r"C:\out\ok") && s.contains("remaining"));
+        assert!(s.contains(status(7)) && s.contains(r"C:\out\ok") && s.contains("remaining"));
     }
     #[test]
     fn no_implicit_password_source() {

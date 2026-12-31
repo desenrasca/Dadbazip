@@ -47,6 +47,7 @@ pub enum Mode {
 }
 #[derive(Clone)]
 pub struct Config {
+    pub language: Language,
     pub folders: Vec<(String, PathBuf)>,
     pub open: bool,
     pub recycle: bool,
@@ -70,6 +71,48 @@ pub struct Hooks {
     pub refresh: fn() -> Option<Config>,
     pub is_current: fn() -> bool,
     pub reload: fn() -> Option<Config>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Language { System, Japanese, English }
+
+#[link(name = "kernel32")]
+extern "system" { fn GetUserDefaultUILanguage() -> u16; }
+
+impl Language {
+    fn resolve(self, lang: u16) -> bool {
+        match self {
+            Self::System => lang & 0x3ff != 0x11,
+            Self::Japanese => false,
+            Self::English => true,
+        }
+    }
+}
+
+static ENGLISH: std::sync::OnceLock<AtomicBool> = std::sync::OnceLock::new();
+fn active_language() -> &'static AtomicBool {
+    ENGLISH.get_or_init(|| AtomicBool::new(Language::System.resolve(unsafe { GetUserDefaultUILanguage() })))
+}
+pub fn set_language(lang: Language) {
+    active_language().store(lang.resolve(unsafe { GetUserDefaultUILanguage() }), Ordering::Relaxed);
+}
+pub fn english() -> bool { active_language().load(Ordering::Relaxed) }
+pub fn tr(ja: &'static str, en: &'static str) -> &'static str {
+    if english() { en } else { ja }
+}
+
+#[test]
+fn language_follows_windows_or_override() {
+    assert!(!Language::System.resolve(0x0411));
+    assert!(Language::System.resolve(0x0409));
+    assert!(Language::System.resolve(0x040c));
+    assert!(!Language::Japanese.resolve(0x0409));
+    assert!(Language::English.resolve(0x0411));
+}
+macro_rules! localized {
+    ($ja:literal, $en:literal, $($args:tt)*) => {
+        if english() { format!($en, $($args)*) } else { format!($ja, $($args)*) }
+    };
 }
 mod ui;
 use ui::*;

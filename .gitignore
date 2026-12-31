@@ -83,3 +83,5 @@
 /artifacts/
 /tmp/
 **/target/
+!/docs/tour-en.gif
+!/docs/tour-ja.gif

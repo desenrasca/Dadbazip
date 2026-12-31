@@ -1,4 +1,4 @@
-# Dadbazip · Visual 07
+# Dadbazip · 0.7.0-rust.3
 
 Copyright (c) 2026 desenrasca. The [MIT license](LICENSE) covers the original code, documentation and geometric artwork. Third-party notices and software retain their own terms.
 
@@ -38,6 +38,10 @@ The lockfiles record SHA-256 checksums for all registry packages. Their license 
 - Reviewed 7z2607-src.tar.xz SHA-256 F1ED25ECC098873AFA6DE38EBC19C796920F43B28521CD93019A4141DA9BEBE7
 - Rust 1.97.1 x86_64-pc-windows-msvc, [standard library and compiler notices](https://doc.rust-lang.org/copyright.html), [MSVC and Windows SDK terms](https://visualstudio.microsoft.com/license-terms/). This build links the MSVC runtime statically. The icon is the original project's geometric asset. No external fonts are shipped.
 
-Before any external binary release, review the toolchain notices, exact corresponding sources, build materials, redistribution rights, and replacement/relink/debug permissions. To test a compatible modified decoder privately, review and update the size and SHA-256 checks in app/src/lib.rs and rebuild in a new tree. Download links alone are not a compliance plan.
+## Windows x64 release
 
-7-ZipのDLLを含む配布には、該当する著作権・ライセンス表示、正確な対応ソースの提供、改変版への差し替えやデバッグの権利などの確認が必要です。unRARの使用制限にも従ってください。ここで公開するのはDadbazipのソースのみです。
+The portable ZIP includes the unmodified 7-Zip 26.07 x64 decoder, its license texts and its complete matching upstream source archive in `source/7z2607-src.tar.xz`. It also contains the Dadbazip build sources in `source/Dadbazip-source.zip` and Rust standard library notices under `notices/rust`. No separate Visual Studio, SDK or runtime installer is distributed.
+
+You may modify Dadbazip for your own use and reverse engineer it to debug those modifications. The app checks the decoder size and SHA-256 before loading it. To use a compatible modified library, rebuild the decoder with the upstream source and build files, replace the length and digest in `decoder()` in `app/src/lib.rs` with those of your build, copy your DLL into `stage` and rebuild Dadbazip using [BUILD.md](BUILD.md). The resulting executable can load that library. The security check does not limit the rights granted by the LGPL. Preserve all notices and source materials on redistribution.
+
+配布ZIPには、未改変の7-Zip 26.07 x64のDLL、その対応ソースとライセンス、Dadbazipのビルド用ソース、Rust標準ライブラリの表記を収録しています。自分で使うための改変と、そのデバッグのためのリバースエンジニアリングが可能です。互換性のある改変版DLLを使うには、上記の手順でファイルサイズとSHA-256を更新し、Dadbazipを再ビルドしてください。再配布時は各ライセンスとソースの提供条件に従ってください。

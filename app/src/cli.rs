@@ -14,7 +14,7 @@ unsafe extern "system" fn interrupt(x: u32) -> i32 {
         0
     }
 }
-const HELP: &str = "Dadbazip CLI 0.7.0-rust.2  |  Windows x64 (private preview)
+const HELP: &str = "Dadbazip CLI 0.7.0-rust.3  |  Windows x64 (preview)
   Dadbazip.Cli.exe destinations
   Dadbazip.Cli.exe extract (--to DIR | --name LABEL | --id ID)
       [--use-saved] [--full-path] [--recycle] ARCHIVE [ARCHIVE ...]

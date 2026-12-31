@@ -5,6 +5,12 @@ use std::{
     path::{Path, PathBuf},
     sync::atomic::AtomicBool,
 };
+use dadba_gui::{english, tr};
+macro_rules! localized {
+    ($ja:literal, $en:literal, $($args:tt)*) => {
+        if english() { format!($en, $($args)*) } else { format!($ja, $($args)*) }
+    };
+}
 fn extract(
     file: &Path,
     dst: Option<&Path>,
@@ -27,32 +33,32 @@ fn extract(
     let mut code = r.code;
     let msg = match r.warning {
         Some("password_save_failed") => {
-            "解凍済みです。パスワードを保存できず、元の圧縮ファイルを残しました。"
+            tr("解凍済みです。パスワードを保存できず、元の圧縮ファイルを残しました。", "Extracted. Could not save the password. The original was kept.")
         }
-        Some("recycle_unconfirmed") => "解凍済みです。元の圧縮ファイルの場所とごみ箱を確認してください。",
+        Some("recycle_unconfirmed") => tr("解凍済みです。元の圧縮ファイルの場所とごみ箱を確認してください。", "Extracted. Check the original location and Recycle Bin."),
         Some("verification_failed") => {
-            "出力または設定の再確認が必要です。元の圧縮ファイルの移動と後続処理を見送りました。"
+            tr("出力または設定の再確認が必要です。元の圧縮ファイルの移動と後続処理を見送りました。", "Check the output or settings. Recycling and further processing were skipped.")
         }
-        Some(_) => "解凍済みです。元の圧縮ファイルはそのままです。",
+        Some(_) => tr("解凍済みです。元の圧縮ファイルはそのままです。", "Extracted. The original was kept."),
         None => match code {
-            0 if r.recycled => "元の圧縮ファイルをごみ箱に移動しました。",
+            0 if r.recycled => tr("元の圧縮ファイルをごみ箱に移動しました。", "The original was moved to the Recycle Bin."),
             0 => "",
-            1 => "破損または非対応の形式です。",
-            2 => "パスワードが一致しないか、圧縮ファイルが破損しています。",
-            3 => "パスまたは容量の安全制限を確認してください。",
-            4 => "解凍エンジンのエラーです。",
-            5 => "容量・権限・同名ファイルを確認してください。",
-            6 => "中止しました。元の圧縮ファイルを残しました。",
-            8 => "設定が変わりました。選び直してください。",
-            9 => "待機中の圧縮ファイルを確認できません。開き直してください。",
-            _ => "処理結果を確認してください。",
+            1 => tr("破損または非対応の形式です。", "Damaged or unsupported archive."),
+            2 => tr("パスワードが一致しないか、圧縮ファイルが破損しています。", "Incorrect password or damaged archive."),
+            3 => tr("パスまたは容量の安全制限を確認してください。", "Check the path and size limits."),
+            4 => tr("解凍エンジンのエラーです。", "Decoder error."),
+            5 => tr("容量・権限・同名ファイルを確認してください。", "Check free space, permissions and file names."),
+            6 => tr("中止しました。元の圧縮ファイルを残しました。", "Canceled. The original was kept."),
+            8 => tr("設定が変わりました。選び直してください。", "Settings changed. Please select again."),
+            9 => tr("待機中の圧縮ファイルを確認できません。開き直してください。", "Could not verify the queued archive. Open it again."),
+            _ => tr("処理結果を確認してください。", "Please check the result."),
         },
     };
     if r.warning.is_some() {
         code = 8
     }
     let message = if r.code == 7 {
-        format!("{}\n復号済みファイルが残っている可能性があります。元の圧縮ファイルを保持し後続を停止しました。\n作業フォルダー\n{}",if r.out.is_some(){"解凍済みです。上記の確定結果を確認してください。"}else{"解凍は完了していません。"},r.stage.as_deref().unwrap_or(Path::new("")).display())
+        localized!("{}\n復号済みファイルが残っている可能性があります。元の圧縮ファイルを保持し後続を停止しました。\n作業フォルダー\n{}", "{}\nDecrypted files may remain. The original was kept and the queue stopped.\nWorking folder\n{}",if r.out.is_some(){tr("解凍済みです。上記の確定結果を確認してください。", "Extracted. Check the output above.")}else{tr("解凍は完了していません。", "Extraction is incomplete.")},r.stage.as_deref().unwrap_or(Path::new("")).display())
     } else {
         msg.to_string()
     };
@@ -86,7 +92,7 @@ fn reveal(files: &[PathBuf]) {
         .spawn()
         .is_err()
     {
-        alert("解凍済みですが、展開先を開けませんでした。")
+        alert(tr("解凍済みですが、展開先を開けませんでした。", "Extracted, but could not open the output folder."))
     }
 }
 #[link(name = "kernel32")]
@@ -179,6 +185,7 @@ fn start() -> Option<i32> {
     }
     let _decoder = decoder()?;
     let s = load()?;
+    dadba_gui::set_language(s.language);
     if !s.valid() {
         return None;
     }
@@ -205,7 +212,7 @@ fn start() -> Option<i32> {
 }
 fn main() {
     let rc = start().unwrap_or_else(|| {
-        alert("解凍を開始できません。圧縮ファイル、登録先、設定、7z.dll を確認してください。");
+        alert(tr("解凍を開始できません。圧縮ファイル、登録先、設定、7z.dll を確認してください。", "Cannot start. Check the archives, destination, settings and 7z.dll."));
         3
     });
     std::process::exit(rc)
