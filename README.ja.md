@@ -4,15 +4,17 @@
 
 Windows 11 x64でZIP・7z・RARを解凍できる無料アプリです。広告はなく、常駐しません。日本語・英語の画面と、スクリプトやAIから使えるCLIを備えています。
 
-**[Windows版をダウンロード](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-windows-x64.zip)** · [紹介動画（日本語・60秒）](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-JA.mp4) · [リリースとSHA-256](https://github.com/desenrasca/Dadbazip/releases/tag/v0.7.0-rust.3)
+**[Windows版をダウンロード](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-portable-x64.zip)** · [紹介動画（日本語・60秒）](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-JA.mp4) · [リリースとSHA-256](https://github.com/desenrasca/Dadbazip/releases/tag/v0.7.0-rust.3)
 
 [![圧縮ファイルのドロップと登録先への一括解凍。クリックで60秒版のMP4を開きます](docs/tour-ja.gif)](https://github.com/desenrasca/Dadbazip/releases/download/v0.7.0-rust.3/Dadbazip-0.7.0-rust.3-JA.mp4)
 
 ## はじめに
 
 1. 上のZIPを自分だけが書き込める新しいローカルフォルダーにすべて展開します。
-2. `7z.dll` を同じ場所に置いたまま、`Dadbazip.exe` を起動します。7-Zipの別途インストールは不要です。
+2. **`Dadbazip.exe`** を起動します。`7z.dll` は同じ場所に置いてください。7-Zipの別途インストールは不要です。
 3. 表示言語は初回にWindowsの設定に従います。歯車の **言語 / Language** から日本語・英語・Windowsの表示言語を選んで保存できます。
+
+`Dadbazip.Cli.exe` は自動化用です。`Support` に操作ガイド、右クリック拡張、ライセンス、ソースをまとめています。
 
 0.7.0-rust.3は署名のないプレビュー版です。ファイルの関連付けや右クリックの登録は自動で行いません。従来版とは別の場所でお試しください。言語指定を保存すると旧版で設定を書き込めなくなる場合があります。
 
